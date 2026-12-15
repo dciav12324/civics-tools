@@ -1,0 +1,3322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="handbook">
+<title>Ch201-3 立法的正當程序｜3D 立法院闖關軌道與四議辨析沙盤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Public+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Handbook style tokens */
+  --background: #ffffff;
+  --surface-container-low: #f3f2f1;
+  --surface-container: #e8e7e5;
+  --surface-container-high: #dbdad9;
+
+  --on-surface: #0b0c0c;
+  --on-surface-variant: #505a5f;
+
+  --outline: #0b0c0c;
+  --outline-variant: #b1b4b6;
+
+  --primary: #162e51;
+  --on-primary: #ffffff;
+  --primary-container: #d2e2f1;
+  --on-primary-container: #0c2d4a;
+  --secondary: #4c2c92;
+  --tertiary: #1a569e;
+  --error: #d4351c;
+  --on-error: #ffffff;
+
+  --data-1: #1a569e;
+  --data-2: #c75a0a;
+  --data-3: #28a197;
+  --data-4: #4c2c92;
+  --data-context: #b1b4b6;
+
+  --font-headline: 'Noto Sans TC', 'Public Sans', sans-serif;
+  --font-body: 'Noto Sans TC', 'Public Sans', sans-serif;
+  --font-label: 'Noto Sans TC', 'Public Sans', sans-serif;
+
+  --rounded: 0;
+  --rounded-lg: 0;
+  --rounded-full: 0;
+
+  --top-index-rule: 6px solid var(--primary);
+  --inset-rule: 5px solid var(--tertiary);
+  --button-ground: 0 2px 0 #091526;
+  --button-ground-secondary: 0 2px 0 #858686;
+  --focus-yellow: #ffdd00;
+  --focus-ring: 3px solid var(--focus-yellow);
+  --focus-bar: inset 0 0 0 2px var(--on-surface);
+  --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+  /* 2. Extended semantic & tint tokens (for 4-concept sandbox & 3D scene) */
+  --positive: #00703c;
+  --positive-bg: #e6f2ec;
+  --warning: #b55009;
+  --warning-bg: #fdf1e6;
+  --error-bg: #fcebe8;
+  --data-1-bg: #e8f0fa;
+  --data-2-bg: #fbeee4;
+  --data-3-bg: #e5f5f3;
+  --data-4-bg: #efeaf8;
+  --canvas-bg: #f6f7f9;
+  --canvas-grid-major: #cbd2d9;
+  --canvas-grid-minor: #e4e7eb;
+  --track-rail-main: #1a569e;
+  --track-rail-express: #28a197;
+  --track-rail-bounce: #c75a0a;
+  --track-rail-reject: #7d858c;
+  --ball-color: #162e51;
+  --ball-ring: #ffdd00;
+  --overlay-surface: rgba(255, 255, 255, 0.94);
+
+  /* 3. Shared Foundation Tokens */
+  --focus: var(--primary);
+
+  /* Type scale -- Focused Tool */
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+  --body-size: clamp(0.95rem, 0.92rem + 0.18vw, 1.05rem);
+  --label-size: 0.78rem;
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Projector Mode scales font sizes up cleanly for classroom back-row legibility */
+body.projector-mode {
+  --display-size: clamp(2rem, 1.6rem + 1.4vw, 2.7rem);
+  --headline-size: clamp(1.45rem, 1.25rem + 0.6vw, 1.8rem);
+  --subhead-size: clamp(1.18rem, 1.08rem + 0.3vw, 1.35rem);
+  --body-size: clamp(1.08rem, 1.02rem + 0.22vw, 1.18rem);
+  --label-size: 0.88rem;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.page-grid {
+  display: grid;
+  gap: var(--space-xl);
+  padding: var(--space-lg);
+  max-width: 1320px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Handbook Focus State */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+  box-shadow: var(--focus-bar);
+}
+
+/* Top Index Header */
+.index-header {
+  border-top: var(--top-index-rule);
+  border-bottom: 1px solid var(--on-surface);
+  padding: var(--space-sm) 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.index-kicker {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: var(--label-size);
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Masthead / Hero Title */
+.masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: end;
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.masthead h1 {
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: var(--display-size);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--space-sm) 0;
+  color: var(--on-surface);
+}
+
+.masthead .lede {
+  margin: 0;
+  color: var(--on-surface-variant);
+  max-width: 65ch;
+}
+
+.status-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  border-left: var(--inset-rule);
+  background: var(--surface-container-low);
+  padding: var(--space-md);
+}
+
+.status-item-label {
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--on-surface-variant);
+  display: block;
+}
+
+.status-item-val {
+  font-weight: 800;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section Navigation Jump Bar */
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.nav-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  border: 1px solid var(--outline-variant);
+  font-weight: 700;
+  font-size: var(--label-size);
+  cursor: pointer;
+  min-height: 44px;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.nav-jump:hover {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+/* Grounded Action Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: var(--body-size);
+  line-height: 1.2;
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 0;
+  border-radius: var(--rounded);
+  padding: 0.65rem var(--space-md);
+  min-height: 44px;
+  cursor: pointer;
+  box-shadow: var(--button-ground);
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--tertiary);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button--secondary {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  border: 1px solid var(--outline-variant);
+  box-shadow: var(--button-ground-secondary);
+}
+
+.button--secondary:hover:not(:disabled) {
+  background: var(--surface-container);
+}
+
+.button--accent-orange {
+  background: var(--data-2);
+  color: var(--on-primary);
+  box-shadow: var(--button-ground);
+}
+
+.button--accent-orange:hover:not(:disabled) {
+  background: var(--warning);
+}
+
+.button--accent-teal {
+  background: var(--data-3);
+  color: var(--on-primary);
+  box-shadow: var(--button-ground);
+}
+
+.button--sm {
+  padding: 0.4rem 0.75rem;
+  font-size: var(--label-size);
+  min-height: 44px;
+}
+
+.button.is-active {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border: 2px solid var(--primary);
+  box-shadow: none;
+}
+
+/* Section Headers */
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 2px solid var(--on-surface);
+}
+
+.section-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.section-title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 800;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-block h2 {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: var(--headline-size);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.section-sub {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+/* Primary 3D Workspace */
+.track-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.stage-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.canvas-shell {
+  position: relative;
+  width: 100%;
+  min-height: 500px;
+  height: clamp(480px, 58vh, 620px);
+  background: var(--canvas-bg);
+  border: 2px solid var(--on-surface);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+#three-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+#three-canvas:active {
+  cursor: grabbing;
+}
+
+.canvas-fallback {
+  display: none;
+  padding: var(--space-xl);
+  text-align: left;
+  background: var(--surface-container-low);
+  height: 100%;
+}
+
+/* Projected 3D Labels Layer */
+.labels-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.station-pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  background: var(--overlay-surface);
+  border: 1.5px solid var(--on-surface);
+  color: var(--on-surface);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.station-pin:hover {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  z-index: 5;
+}
+
+.station-pin.is-current {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--focus-yellow);
+  z-index: 6;
+}
+
+.station-pin.is-express {
+  border-color: var(--data-3);
+  color: var(--data-3);
+}
+
+.station-pin.is-express.is-current {
+  background: var(--data-3);
+  color: var(--on-primary);
+}
+
+.station-pin.is-bounce {
+  border-color: var(--data-2);
+  color: var(--data-2);
+}
+
+.station-pin.is-bounce.is-current {
+  background: var(--data-2);
+  color: var(--on-primary);
+}
+
+/* Floating Camera Controls inside Canvas */
+.canvas-hud-top {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  right: var(--space-sm);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.hud-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  pointer-events: auto;
+}
+
+.hud-btn {
+  background: var(--overlay-surface);
+  color: var(--on-surface);
+  border: 1.5px solid var(--on-surface);
+  padding: 6px 10px;
+  font-size: var(--label-size);
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hud-btn:hover {
+  background: var(--primary-container);
+}
+
+.hud-btn.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.canvas-hud-bottom {
+  position: absolute;
+  bottom: var(--space-sm);
+  left: var(--space-sm);
+  right: var(--space-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.hud-hint {
+  background: var(--overlay-surface);
+  border: 1px solid var(--outline-variant);
+  padding: 3px 8px;
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+/* Rail Legend */
+.track-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-low);
+  border-left: var(--inset-rule);
+  font-size: var(--label-size);
+  font-weight: 700;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 16px;
+  height: 6px;
+  display: inline-block;
+}
+
+.swatch-main { background: var(--data-1); }
+.swatch-express { background: var(--data-3); }
+.swatch-bounce { background: var(--data-2); }
+.swatch-reject { background: var(--track-rail-reject); }
+
+/* Right Column: Control Deck */
+.control-deck {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  background: var(--background);
+  border: 2px solid var(--on-surface);
+  padding: var(--space-md);
+}
+
+.deck-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.field-label {
+  font-weight: 700;
+  font-size: var(--label-size);
+  color: var(--on-surface);
+  display: block;
+}
+
+.field-hint {
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+.select-box,
+.input-box {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 2px solid var(--outline);
+  background: var(--background);
+  color: var(--on-surface);
+  border-radius: var(--rounded);
+  min-height: 44px;
+}
+
+.select-box {
+  padding-right: 2rem;
+}
+
+.stage-callout {
+  border-left: var(--inset-rule);
+  background: var(--surface-container-low);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.stage-callout.is-orange {
+  border-left-color: var(--data-2);
+  background: var(--data-2-bg);
+}
+
+.stage-callout.is-teal {
+  border-left-color: var(--data-3);
+  background: var(--data-3-bg);
+}
+
+.stage-callout.is-error {
+  border-left-color: var(--error);
+  background: var(--error-bg);
+}
+
+.stage-callout.is-positive {
+  border-left-color: var(--positive);
+  background: var(--positive-bg);
+}
+
+.status-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  width: fit-content;
+}
+
+.stage-heading {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: var(--subhead-size);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.law-cite {
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--tertiary);
+}
+
+/* Interactive Gate Controls inside Deck */
+.gate-panel {
+  border-top: 1px solid var(--outline-variant);
+  padding-top: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: end;
+}
+
+/* Vote Simulator inside 3rd Reading / Reconsideration */
+.vote-sim-box {
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.slider-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 86px;
+  gap: var(--space-sm);
+  align-items: end;
+}
+
+.range-input {
+  width: 100%;
+  accent-color: var(--primary);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.vote-meter {
+  height: 14px;
+  width: 100%;
+  background: var(--surface-container-high);
+  position: relative;
+  border: 1px solid var(--on-surface);
+}
+
+.vote-meter-fill {
+  height: 100%;
+  background: var(--data-1);
+  transition: width var(--dur-short) var(--ease-out);
+}
+
+.vote-meter-threshold {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--error);
+}
+
+.vote-verdict {
+  font-weight: 700;
+  font-size: var(--label-size);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.vote-verdict.pass {
+  background: var(--positive-bg);
+  color: var(--positive);
+}
+
+.vote-verdict.fail {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+/* Journey Trail Chips */
+.trail-box {
+  border-top: 1px solid var(--outline-variant);
+  padding-top: var(--space-sm);
+}
+
+.trail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--space-xs);
+}
+
+.trail-chip {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  color: var(--on-surface);
+}
+
+.trail-chip.is-bounce {
+  background: var(--data-2-bg);
+  border-color: var(--data-2);
+  color: var(--data-2);
+}
+
+.trail-chip.is-express {
+  background: var(--data-3-bg);
+  border-color: var(--data-3);
+  color: var(--data-3);
+}
+
+/* Section 2: Effective Date Calculator */
+.calc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.calc-inputs {
+  background: var(--surface-container-low);
+  padding: var(--space-lg);
+  border-left: var(--inset-rule);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.calc-output {
+  border: 2px solid var(--on-surface);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  background: var(--background);
+}
+
+.big-date-answer {
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.three-day-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.day-tile {
+  border: 1.5px solid var(--outline-variant);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-low);
+}
+
+.day-tile.is-effective {
+  border: 2px solid var(--positive);
+  background: var(--positive-bg);
+}
+
+.day-tile-num {
+  font-size: var(--label-size);
+  font-weight: 800;
+  color: var(--on-surface-variant);
+}
+
+.day-tile.is-effective .day-tile-num {
+  color: var(--positive);
+}
+
+.day-tile-date {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.day-tile-note {
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  margin-top: 2px;
+}
+
+/* Section 3: Four-Concept Confusion Sandbox */
+.concept-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.concept-card {
+  border-top: 5px solid var(--primary);
+  border-right: 1px solid var(--outline-variant);
+  border-bottom: 1px solid var(--outline-variant);
+  border-left: 1px solid var(--outline-variant);
+  padding: var(--space-md);
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.concept-card:hover {
+  background: var(--surface-container-low);
+}
+
+.concept-card[data-concept="fu_yi_exec"] { border-top-color: var(--data-2); }
+.concept-card[data-concept="fu_yi_second"] { border-top-color: var(--data-1); }
+.concept-card[data-concept="fu_yi_reconsider"] { border-top-color: var(--data-3); }
+.concept-card[data-concept="fu_yi_trap"] { border-top-color: var(--data-4); }
+
+.concept-card.is-selected[data-concept="fu_yi_exec"] { background: var(--data-2-bg); border-color: var(--data-2); }
+.concept-card.is-selected[data-concept="fu_yi_second"] { background: var(--data-1-bg); border-color: var(--data-1); }
+.concept-card.is-selected[data-concept="fu_yi_reconsider"] { background: var(--data-3-bg); border-color: var(--data-3); }
+.concept-card.is-selected[data-concept="fu_yi_trap"] { background: var(--data-4-bg); border-color: var(--data-4); }
+
+.concept-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+.concept-title {
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: var(--headline-size);
+  margin: 0;
+}
+
+.concept-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+
+.concept-mnemonic {
+  font-weight: 700;
+  color: var(--on-surface);
+  font-size: var(--label-size);
+}
+
+/* Comparison Table (Handbook ruled style: no vertical lines, hairline rows) */
+.table-wrap {
+  overflow-x: auto;
+  border-top: 2px solid var(--on-surface);
+}
+
+.handbook-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--body-size);
+}
+
+.handbook-table th {
+  font-weight: 800;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 2px solid var(--on-surface);
+  background: var(--surface-container-low);
+  white-space: nowrap;
+}
+
+.handbook-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--outline-variant);
+  vertical-align: top;
+}
+
+.handbook-table tr.is-highlighted {
+  background: var(--primary-container);
+}
+
+/* Sandbox Interactive Drill & Quiz */
+.sandbox-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.sandbox-panel {
+  border: 2px solid var(--on-surface);
+  padding: var(--space-lg);
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.scenario-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.scenario-btn {
+  text-align: left;
+  padding: var(--space-sm);
+  border: 1.5px solid var(--outline-variant);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  font-weight: 700;
+  font-size: var(--label-size);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.scenario-btn:hover {
+  background: var(--surface-container);
+}
+
+.scenario-btn.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.choice-btn {
+  padding: var(--space-sm) var(--space-md);
+  border: 2px solid var(--outline);
+  background: var(--background);
+  color: var(--on-surface);
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 48px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.choice-btn:hover {
+  background: var(--primary-container);
+}
+
+.choice-btn.is-correct {
+  background: var(--positive-bg);
+  border-color: var(--positive);
+  color: var(--positive);
+}
+
+.choice-btn.is-wrong {
+  background: var(--error-bg);
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.feedback-box {
+  border-left: var(--inset-rule);
+  background: var(--surface-container-low);
+  padding: var(--space-md);
+}
+
+.feedback-box.is-correct {
+  border-left-color: var(--positive);
+  background: var(--positive-bg);
+}
+
+.feedback-box.is-wrong {
+  border-left-color: var(--error);
+  background: var(--error-bg);
+}
+
+/* Legitimacy & Constitutional Reflection Drawer */
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.pillar-card {
+  border-left: var(--inset-rule);
+  background: var(--surface-container-low);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.pillar-card h3 {
+  margin: 0 0 var(--space-xs) 0;
+  font-size: var(--subhead-size);
+  font-weight: 800;
+}
+
+.pillar-card ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.disclosure-box {
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+}
+
+.disclosure-summary {
+  padding: var(--space-md);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.disclosure-body {
+  padding: 0 var(--space-md) var(--space-md) var(--space-md);
+  border-top: 1px solid var(--outline-variant);
+}
+
+.footer-sources {
+  border-top: 2px solid var(--on-surface);
+  padding-top: var(--space-md);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1024px) {
+  .track-workspace,
+  .calc-layout,
+  .sandbox-split,
+  .masthead {
+    grid-template-columns: 1fr;
+  }
+  .concept-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-sm);
+    gap: var(--space-lg);
+  }
+  .concept-cards-grid,
+  .three-day-strip,
+  .scenario-list,
+  .choice-grid,
+  .pillars-grid,
+  .status-strip {
+    grid-template-columns: 1fr;
+  }
+  .canvas-shell {
+    min-height: 400px;
+    height: 420px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+
+  <!-- Top Index Rule & Header -->
+  <header class="index-header">
+    <span class="index-kicker">
+      <i data-lucide="landmark" width="18" height="18" aria-hidden="true"></i>
+      <span>CH201-3 高中公民｜立法的正當程序互動教具</span>
+    </span>
+    <div class="header-tools">
+      <button type="button" class="button button--secondary button--sm" id="btn-projector-mode" onclick="toggleProjectorMode()">
+        <i data-lucide="monitor" width="16" height="16" aria-hidden="true"></i>
+        <span>課堂投影放大模式</span>
+      </button>
+      <button type="button" class="button button--secondary button--sm" id="btn-reset-all" onclick="handleGlobalReset(this)">
+        <i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i>
+        <span>重設沙盤進度</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Masthead -->
+  <section class="masthead">
+    <div>
+      <h1>3D 立法院立法闖關軌道 ＋ 四議辨析沙盤</h1>
+      <p class="lede">
+        操縱「法案球」實際跑過提案、程序委員會、一讀（常設委員會 vs. 逕付二讀）、黨團協商、二讀、三讀表決、行政院覆議彈回軌道、總統公布與第 3 日生效計算；並在互動沙盤中實戰辨析「覆議、附議、復議、複議」。
+      </p>
+    </div>
+    <div class="status-strip" aria-live="polite">
+      <div>
+        <span class="status-item-label">目前法案進度</span>
+        <span class="status-item-val" id="hdr-stage-name">01 提案起跑點</span>
+      </div>
+      <div>
+        <span class="status-item-label">目前選擇法案</span>
+        <span class="status-item-val" id="hdr-bill-name">性暴力犯罪防制四法</span>
+      </div>
+      <div>
+        <span class="status-item-label">四議沙盤演練</span>
+        <span class="status-item-val" id="hdr-sandbox-score">0 / 6 題完成</span>
+      </div>
+      <div>
+        <span class="status-item-label">隨堂診斷測驗</span>
+        <span class="status-item-val" id="hdr-quiz-score">0 / 6 題答對</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Section Navigation -->
+  <nav class="section-nav" aria-label="單元快速定位">
+    <button type="button" class="nav-jump" onclick="jumpToSection('sec-track')">
+      <span class="step-badge">1</span> 3D 立法闖關軌道
+    </button>
+    <button type="button" class="nav-jump" onclick="jumpToSection('sec-calc')">
+      <span class="step-badge">2</span> 公布第 3 日生效計算器
+    </button>
+    <button type="button" class="nav-jump" onclick="jumpToSection('sec-sandbox')">
+      <span class="step-badge">3</span> 覆議・附議・復議・複議沙盤
+    </button>
+    <button type="button" class="nav-jump" onclick="jumpToSection('sec-legitimacy')">
+      <span class="step-badge">4</span> 民主正當性與憲政思辨
+    </button>
+  </nav>
+
+  <!-- SECTION 1: 3D Legislative Track -->
+  <section class="section-block" id="sec-track">
+    <div class="section-header-row">
+      <div class="section-title-group">
+        <span class="step-badge">1</span>
+        <h2>3D 立法院立法闖關軌道模擬器</h2>
+      </div>
+      <p class="section-sub">拖曳旋轉 3D 沙盤，點擊軌道站點或使用右側控制檯決定法案命運</p>
+    </div>
+
+    <div class="track-workspace">
+      <!-- Left: 3D Viewport -->
+      <div class="stage-column">
+        <div class="canvas-shell" id="canvas-shell">
+          <canvas id="three-canvas" aria-label="3D 立法院立法闖關軌道視覺化"></canvas>
+          <div class="canvas-fallback" id="canvas-fallback">
+            <h3>3D 畫布無法啟動（系統已切換為文字導覽模式）</h3>
+            <p>您的裝置或預覽環境停用了 WebGL，您仍可使用右側「闖關控制台」與下方所有互動沙盤完成全部學習流程。</p>
+          </div>
+          <div class="labels-overlay" id="labels-overlay"></div>
+
+          <div class="canvas-hud-top">
+            <div class="hud-group">
+              <button type="button" class="hud-btn is-active" id="cam-overview" onclick="setCameraMode('overview')">全景鳥瞰</button>
+              <button type="button" class="hud-btn" id="cam-follow" onclick="setCameraMode('follow')">跟隨法案球</button>
+              <button type="button" class="hud-btn" id="cam-bounce" onclick="setCameraMode('bounce')">覆議彈道特寫</button>
+            </div>
+            <div class="hud-group">
+              <button type="button" class="hud-btn" onclick="zoomCamera(-2.5)" aria-label="放大 3D 視角">＋ 放大</button>
+              <button type="button" class="hud-btn" onclick="zoomCamera(2.5)" aria-label="縮小 3D 視角">－ 縮小</button>
+            </div>
+          </div>
+
+          <div class="canvas-hud-bottom">
+            <span class="hud-hint">左鍵拖曳旋轉視角・滾輪縮放・點擊站點標籤可切換說明</span>
+            <span class="hud-hint" id="hud-ball-state">待機中</span>
+          </div>
+        </div>
+
+        <div class="track-legend">
+          <span class="legend-item"><span class="legend-swatch swatch-main"></span>常規審議主軌（一讀→委員會→協商→二三讀）</span>
+          <span class="legend-item"><span class="legend-swatch swatch-express"></span>逕付二讀快車軌（跳過委員會，須20人連署/附議）</span>
+          <span class="legend-item"><span class="legend-swatch swatch-bounce"></span>行政院覆議彈回軌（10日內提出，須57席維持）</span>
+          <span class="legend-item"><span class="legend-swatch swatch-reject"></span>不予審議／否決／覆議成功歸檔軌</span>
+        </div>
+      </div>
+
+      <!-- Right: Legislative Control Deck -->
+      <aside class="control-deck" aria-label="立法關卡決策控制台">
+        <div class="deck-row">
+          <label class="field-label" for="bill-preset-select">選擇課堂教學示範法案</label>
+          <select class="select-box" id="bill-preset-select" onchange="selectBillPreset(this.value)">
+            <option value="sex_crime">課本實例：性暴力犯罪防制四法（2023 年修正）</option>
+            <option value="traffic">課本實例：道路交通管理處罰條例（未停讓行人罰則）</option>
+            <option value="fiscal">時事爭議：財政收支劃分法（朝野對立與覆議攻防）</option>
+            <option value="custom">課堂自訂：由立法委員／黨團提出新法案</option>
+          </select>
+        </div>
+
+        <div class="deck-row" id="custom-bill-row" style="display: none;">
+          <label class="field-label" for="custom-bill-input">輸入自訂法案名稱</label>
+          <input type="text" class="input-box" id="custom-bill-input" value="校園手機使用規範條例草案" oninput="updateCustomBillTitle(this.value)">
+        </div>
+
+        <!-- Stage Explanation Callout -->
+        <div class="stage-callout" id="stage-callout">
+          <span class="status-tag" id="stage-tag">第 1 關・法案起點</span>
+          <h3 class="stage-heading" id="stage-title">01 提案（政府案 vs. 委員案）</h3>
+          <p id="stage-desc" style="margin: 0;"></p>
+          <span class="law-cite" id="stage-law">法源：《憲法》第 58、87 條、釋字第 3、175 號、《立法院議事規則》第 8 條</span>
+        </div>
+
+        <!-- Dynamic Gate Controls -->
+        <div class="gate-panel" id="gate-panel">
+          <!-- Dynamically populated by JS based on currentStage -->
+        </div>
+
+        <!-- Quick Auto-Play / Reset Controls -->
+        <div class="gate-actions" style="border-top: 1px solid var(--outline-variant); padding-top: var(--space-sm);">
+          <button type="button" class="button button--secondary button--sm" id="btn-autoplay" onclick="toggleAutoPlay()">
+            <i data-lucide="play" width="15" height="15" aria-hidden="true"></i>
+            <span>自動演示完整常規流程</span>
+          </button>
+          <button type="button" class="button button--secondary button--sm" onclick="resetTrackToStart()">
+            <i data-lucide="skip-back" width="15" height="15" aria-hidden="true"></i>
+            <span>法案球回起跑點</span>
+          </button>
+        </div>
+
+        <!-- Journey Trail -->
+        <div class="trail-box">
+          <span class="field-label">本次法案歷程足跡</span>
+          <div class="trail-chips" id="trail-chips"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 3rd Day Effective Date Calculator -->
+  <section class="section-block" id="sec-calc">
+    <div class="section-header-row">
+      <div class="section-title-group">
+        <span class="step-badge">2</span>
+        <h2>總統公布與「第 3 日生效」計算器</h2>
+      </div>
+      <p class="section-sub">依《中央法規標準法》第 13 條：含公布當日起算第 3 日 0 時 0 分發生效力，常考陷阱是「直接＋3 天」</p>
+    </div>
+
+    <div class="calc-layout">
+      <div class="calc-inputs">
+        <div>
+          <span class="field-label">載入課本經典實例</span>
+          <div class="preset-row" style="margin-top: var(--space-xs);">
+            <button type="button" class="button button--secondary button--sm" onclick="loadDatePreset('2023-02-08', 'none', '', '刑法「妨害性隱私及不實性影像罪」')">刑法性影像罪 (2023/2/8)</button>
+            <button type="button" class="button button--secondary button--sm" onclick="loadDatePreset('2025-05-28', 'none', '', '紀念日及節日實施條例')">紀念日條例 (2025/5/28)</button>
+            <button type="button" class="button button--secondary button--sm" onclick="loadDatePreset('2023-05-03', 'custom', '2023-06-30', '道路交通管理處罰條例')">道交條例緩衝 (2023/5/3)</button>
+            <button type="button" class="button button--secondary button--sm" onclick="loadDatePreset('2020-08-12', 'custom', '2023-01-01', '國民法官法')">國民法官法 (2020/8/12)</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="calc-pub-date">總統公布日期（收到三讀法案後 10 日內公布）</label>
+          <input type="date" class="input-box" id="calc-pub-date" value="2023-02-08" oninput="updateEffectiveCalc()">
+        </div>
+
+        <div>
+          <label class="field-label" for="calc-mode">施行日期規定方式</label>
+          <select class="select-box" id="calc-mode" onchange="updateEffectiveCalc()">
+            <option value="none">未另訂施行日（自公布日起算至第 3 日發生效力）</option>
+            <option value="custom">另訂特定施行日期（需配套措施或向民眾宣導緩衝）</option>
+          </select>
+        </div>
+
+        <div id="calc-custom-wrap" style="display: none;">
+          <label class="field-label" for="calc-custom-date">法條明定之特定施行日期</label>
+          <input type="date" class="input-box" id="calc-custom-date" value="2023-06-30" oninput="updateEffectiveCalc()">
+          <p class="field-hint" id="calc-custom-error" style="color: var(--error); display: none; margin-top: 4px;"></p>
+        </div>
+      </div>
+
+      <div class="calc-output" aria-live="polite">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm);">
+          <span class="status-tag" id="calc-bill-badge">法律生效日判定結果</span>
+          <span class="law-cite">依據：《中央法規標準法》第 13、14 條</span>
+        </div>
+
+        <div>
+          <span class="field-label">正式生效施行時刻</span>
+          <div class="big-date-answer" id="calc-answer-text">2023 年 2 月 10 日 00:00</div>
+          <p class="field-hint" id="calc-answer-explain" style="margin-top: 4px;"></p>
+        </div>
+
+        <div class="three-day-strip" id="calc-three-day-strip">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="stage-callout" id="calc-trap-callout" style="margin-top: var(--space-xs);">
+          <strong id="calc-trap-title">段考易錯提醒：為什麼 2 月 8 日公布不是 2 月 11 日生效？</strong>
+          <p id="calc-trap-text" style="margin: 0;">
+            法條規定「自公布之日起算至第三日」，意即「公布日當天（2/8）」就計為第 1 日，2/9 為第 2 日，2/10 零時零分即屆滿第 3 日並正式生效（數學式為：公布日 ＋ 2 天）。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 覆議、附議、復議、複議 Four-Concept Sandbox -->
+  <section class="section-block" id="sec-sandbox">
+    <div class="section-header-row">
+      <div class="section-title-group">
+        <span class="step-badge">3</span>
+        <h2>「覆議、附議、復議、複議」四議辨析沙盤</h2>
+      </div>
+      <p class="section-sub">點擊任一概念卡片查看對比與 3D 軌道位置，並透過下方情境沙盤演練徹底區辨</p>
+    </div>
+
+    <!-- 4 Concept Cards -->
+    <div class="concept-cards-grid" id="concept-cards-grid">
+      <button type="button" class="concept-card is-selected" data-concept="fu_yi_exec" onclick="selectConcept('fu_yi_exec')">
+        <div class="concept-head">
+          <h3 class="concept-title">覆議</h3>
+          <span class="concept-badge">憲法層次・院際制衡</span>
+        </div>
+        <div class="concept-mnemonic">字根記憶：「翻覆」重審</div>
+        <p style="margin: 0;">行政院認為立院決議窒礙難行，經總統核可後於 10 日內移請立法院重新議決。</p>
+      </button>
+
+      <button type="button" class="concept-card" data-concept="fu_yi_second" onclick="selectConcept('fu_yi_second')">
+        <div class="concept-head">
+          <h3 class="concept-title">附議</h3>
+          <span class="concept-badge">議事程序・贊同成案</span>
+        </div>
+        <div class="concept-mnemonic">字根記憶：「附和」成案</div>
+        <p style="margin: 0;">立委或會議成員贊成他人所提動議（如逕付二讀須 20 人、重付審查須 15 人）使之交付討論表決。</p>
+      </button>
+
+      <button type="button" class="concept-card" data-concept="fu_yi_reconsider" onclick="selectConcept('fu_yi_reconsider')">
+        <div class="concept-head">
+          <h3 class="concept-title">復議</h3>
+          <span class="concept-badge">立院規則・自我反悔</span>
+        </div>
+        <div class="concept-mnemonic">字根記憶：「恢復」重表決</div>
+        <p style="margin: 0;">立法院在同一會期對已決議案件，在尚未執行或送出前，由未反對原案委員＋20 人連署請求重審。</p>
+      </button>
+
+      <button type="button" class="concept-card" data-concept="fu_yi_trap" onclick="selectConcept('fu_yi_trap')">
+        <div class="concept-head">
+          <h3 class="concept-title">複議</h3>
+          <span class="concept-badge">考題陷阱・非法定詞</span>
+        </div>
+        <div class="concept-mnemonic">字根記憶：「重複」干擾字</div>
+        <p style="margin: 0;">我國《憲法》與《立法院職權行使法》並無「複議」一詞！考題常將其與覆議、復議或公投「複決」混淆。</p>
+      </button>
+    </div>
+
+    <!-- Detailed Comparison Matrix -->
+    <div class="table-wrap">
+      <table class="handbook-table">
+        <thead>
+          <tr>
+            <th>名詞</th>
+            <th>發動主體</th>
+            <th>發生時機與條件</th>
+            <th>門檻與程序限制</th>
+            <th>法律效果與軌道連動</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="row-fu_yi_exec" class="is-highlighted">
+            <td><strong>覆議</strong></td>
+            <td><strong>行政院</strong>（經總統核可）</td>
+            <td>立法院三讀通過法律案、預算案、條約案，送達行政院 <strong>10 日內</strong></td>
+            <td>立院須於 15 日內議決；維持原案須<strong>全體立委 1/2 以上（57 席）</strong></td>
+            <td>
+              過 57 席維持→閣揆應即接受；未過 57 席→原案失效。
+              <div style="margin-top: 4px;">
+                <button type="button" class="button button--secondary button--sm" onclick="focus3DConcept('exec_review')">在 3D 軌道定位</button>
+              </div>
+            </td>
+          </tr>
+          <tr id="row-fu_yi_second">
+            <td><strong>附議</strong></td>
+            <td><strong>立法委員</strong>（支持他人動議）</td>
+            <td>院會審議過程中有人提出程序或實質動議時</td>
+            <td>逕付二讀須 <strong>20 人</strong>；二讀重付審查、接續三讀須 <strong>15 人</strong>；協商異議須 <strong>8 人</strong></td>
+            <td>
+              代表「同意將該動議交付討論/表決」，本身不是最終表決結果。
+              <div style="margin-top: 4px;">
+                <button type="button" class="button button--secondary button--sm" onclick="focus3DConcept('first_reading')">在 3D 軌道定位</button>
+              </div>
+            </td>
+          </tr>
+          <tr id="row-fu_yi_reconsider">
+            <td><strong>復議</strong></td>
+            <td><strong>立法委員</strong>（曾出席且未反對原決議者）</td>
+            <td>立院<strong>自己</strong>表決完某議案後，於下次會議散會前、進入下程序前</td>
+            <td>須具相反理由＋<strong>20 人以上連署或附議</strong>；同一議案以<strong>一次為限</strong></td>
+            <td>
+              讓立法院「自己反悔重來一次」，推翻前次表決重新議決。
+              <div style="margin-top: 4px;">
+                <button type="button" class="button button--secondary button--sm" onclick="focus3DConcept('second_reading')">在 3D 軌道定位</button>
+              </div>
+            </td>
+          </tr>
+          <tr id="row-fu_yi_trap">
+            <td><strong>複議</strong></td>
+            <td>一般會議或部分行政申訴俗稱（立院不適用）</td>
+            <td>僅見於少數民間社團章程或舊制／地方救濟語境（非立院立法程序）</td>
+            <td><strong>考場識別要訣：</strong>看到「行政院提複議」、「立委提複議」均為錯字陷阱</td>
+            <td>
+              注意勿與直接民主的公民投票「<strong>複決</strong>」（人民表決保留或廢止法律/重大政策）搞混。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Interactive Sandbox Drill + Classroom Quiz -->
+    <div class="sandbox-split">
+      <!-- Left: Scenario Sandbox -->
+      <div class="sandbox-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+          <h3 style="margin: 0; font-size: var(--subhead-size); font-weight: 800;">情境沙盤推演（點選題目測試判斷）</h3>
+          <span class="status-tag" id="sandbox-progress-tag">演練進度 0 / 6</span>
+        </div>
+
+        <div class="scenario-list" id="scenario-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="stage-callout" id="sandbox-prompt-box">
+          <span class="field-label" id="sandbox-case-label">情境 1</span>
+          <p id="sandbox-case-text" style="margin: 0; font-weight: 700;"></p>
+        </div>
+
+        <div>
+          <span class="field-label" style="margin-bottom: var(--space-xs);">請判斷此情境應適用或指涉何種概念：</span>
+          <div class="choice-grid" id="sandbox-choices">
+            <button type="button" class="choice-btn" data-ans="fu_yi_exec" onclick="answerSandbox('fu_yi_exec')"><span>覆議</span><span class="field-hint">院際制衡</span></button>
+            <button type="button" class="choice-btn" data-ans="fu_yi_second" onclick="answerSandbox('fu_yi_second')"><span>附議</span><span class="field-hint">贊同成案</span></button>
+            <button type="button" class="choice-btn" data-ans="fu_yi_reconsider" onclick="answerSandbox('fu_yi_reconsider')"><span>復議</span><span class="field-hint">立院重來</span></button>
+            <button type="button" class="choice-btn" data-ans="fu_yi_trap" onclick="answerSandbox('fu_yi_trap')"><span>複議（干擾/誤用）</span><span class="field-hint">無此法定程序</span></button>
+          </div>
+        </div>
+
+        <div class="feedback-box" id="sandbox-feedback" style="display: none;" aria-live="polite">
+          <strong id="sandbox-fb-title"></strong>
+          <p id="sandbox-fb-body" style="margin: 4px 0 0 0;"></p>
+        </div>
+      </div>
+
+      <!-- Right: Classroom Quick Quiz -->
+      <div class="sandbox-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+          <h3 style="margin: 0; font-size: var(--subhead-size); font-weight: 800;">高一公民隨堂快測（共 6 題）</h3>
+          <span class="status-tag" id="quiz-progress-tag">第 1 / 6 題</span>
+        </div>
+
+        <div class="stage-callout">
+          <p id="quiz-question-text" style="margin: 0; font-weight: 700;"></p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: var(--space-xs);" id="quiz-options">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="feedback-box" id="quiz-feedback" style="display: none;" aria-live="polite">
+          <strong id="quiz-fb-title"></strong>
+          <p id="quiz-fb-body" style="margin: 4px 0 0 0;"></p>
+        </div>
+
+        <div class="gate-actions" style="justify-content: space-between;">
+          <button type="button" class="button button--secondary button--sm" onclick="prevQuizQuestion()">上一題</button>
+          <button type="button" class="button button--sm" onclick="nextQuizQuestion()">下一題</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Legitimacy & Constitutional Reflection -->
+  <section class="section-block" id="sec-legitimacy">
+    <div class="section-header-row">
+      <div class="section-title-group">
+        <span class="step-badge">4</span>
+        <h2>為何「走完三讀」還不夠？立法的民主正當性檢核</h2>
+      </div>
+      <p class="section-sub">課本核心命題：有法定程序 ≠ 具民主正當性（例如歷史上的種族隔離法雖經議會通過仍欠缺正當性）</p>
+    </div>
+
+    <div class="pillars-grid">
+      <div class="pillar-card">
+        <h3>民主國原則 × 法治國原則的雙重支柱</h3>
+        <ul>
+          <li><strong>反映人民意志的提案：</strong>政府案與委員案須回應社會需求（公民監督國會聯盟「政治消費者」評鑑監督）。</li>
+          <li><strong>公開透明的議事資訊：</strong>《立法院組織法》第 5 條規定委員會及協商須網路轉播、國會頻道直播並提供同步聽打/手語。</li>
+          <li><strong>容納多元意見的審議：</strong>透過常設委員會公聽會與黨團協商，「服從多數、尊重少數」尋求共識。</li>
+          <li><strong>公開表決的三讀程序：</strong>讓選民清楚檢視每位立委的立場與表決意向，落實民主問責。</li>
+        </ul>
+      </div>
+
+      <div class="pillar-card">
+        <h3>立法院職權門檻速查（段考高頻數字）</h3>
+        <ul>
+          <li><strong>委員提案連署門檻：</strong>15 人以上連署（黨團名義提案不受人數限制）。</li>
+          <li><strong>逕付二讀門檻：</strong>一讀會後出席委員提議，20 人以上連署或附議表決通過。</li>
+          <li><strong>院會開會出席門檻：</strong>立法委員總額 1/3 出席（目前 113 席須至少 <strong>38 席</strong>）。</li>
+          <li><strong>一般法案表決門檻：</strong>出席委員過半數同意；可否同數時取決於主席。</li>
+          <li><strong>行政院覆議維持門檻：</strong>全體立法委員 1/2 以上（目前須至少 <strong>57 席</strong>）。</li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="disclosure-box">
+      <summary class="disclosure-summary">
+        <span>進階憲政思辨：如果行政院覆議失敗後「不副署」，會發生什麼憲政爭議？（點擊展開課堂討論素材）</span>
+        <i data-lucide="chevron-down" width="18" height="18" aria-hidden="true"></i>
+      </summary>
+      <div class="disclosure-body">
+        <p style="margin-top: var(--space-sm);">
+          依《憲法》第 37 條，總統公布法律須經行政院院長副署；這項制度源自內閣制，原意是讓實權內閣為虛位元首背書並「制衡總統」。但在 2025 年底再修版《財劃法》爭議中，出現行政院長於覆議之外宣布「不副署」之憲政首例，引發正反辯論：
+        </p>
+        <ul>
+          <li><strong>批評「不副署」觀點：</strong>《憲法增修條文》第 3 條已明定覆議維持原案時，行政院長「應即接受該決議」；若再以不副署阻止法案公布，形同把制衡總統的盾牌變成否定國會多數的「實質否決權」，架空覆議制度與代議民意。</li>
+          <li><strong>主張「不副署防衛」觀點：</strong>若三讀法律明顯侵害行政核心權力或導致違法編列預算，且在憲法法庭裁判機制出現停擺時，閣揆不應被迫簽名背書違憲法律。</li>
+          <li><strong>課堂討論問題：</strong>當行政與立法對法案合憲性各執一詞時，應由誰擔任最終裁判？（憲法法庭判決機關爭議／或透過倒閣與改選訴諸最新民意。）</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- Sources Footer (Plain text, no external links) -->
+  <footer class="footer-sources">
+    <strong>資料與法規依據說明</strong>
+    <span>1. 課程內容：高中公民第二冊 Ch01 第 3 節〈立法的正當程序〉教師用書暨教學策略板書（提案、一讀、逕付二讀、委員會與黨團協商、二讀、三讀、公布與第 3 日生效）。</span>
+    <span>2. 法規條文：《中華民國憲法》第 37、58、63、72、87 條；《憲法增修條文》第 3 條；《中央法規標準法》第 13、14、20、21、23 條；《立法院職權行使法》第 7、8、11、68–72、75 條；《立法院組織法》第 5、33 條；《立法院議事規則》第 8、35、36、42 條。</span>
+    <span>3. 延伸憲政與時事案例：司法院釋字第 3、175 號解釋；法操 Follaw、公視新聞 PNN、翊宇律師事務所、風傳媒評論關於行政院長副署權與覆議制度之憲政分析。</span>
+  </footer>
+
+</div>
+
+<api-shim></api-shim>
+<script>
+/* ==========================================================================
+   1. CURRICULUM DATA (All strings in backtick template literals for safety)
+   ========================================================================== */
+
+const BILL_PRESETS = {
+  sex_crime: {
+    id: `sex_crime`,
+    name: `性暴力犯罪防制四法修正案`,
+    proposer: `行政院＋司法院會銜（政府案）`,
+    pubDate: `2023-02-08`,
+    effMode: `none`,
+    customDate: ``,
+    summary: `增訂刑法「妨害性隱私及不實性影像罪」專章。經司法及法制委員會審查後，對性影像定義及罰則交付黨團協商取得共識，2023 年 1 月三讀通過、2/8 總統公布，未另訂施行日，於 2/10 第 3 日生效。`
+  },
+  traffic: {
+    id: `traffic`,
+    name: `道路交通管理處罰條例修正案`,
+    proposer: `政府案與委員案併案審查`,
+    pubDate: `2023-05-03`,
+    effMode: `custom`,
+    customDate: `2023-06-30`,
+    summary: `提高駕駛未停讓行人罰鍰上限至 6,000 元、增加民眾檢舉違規項目。2023/4/14 三讀、5/3 總統公布，原則第 3 日為 5/5，但因交通部須準備配套與宣導，另訂 2023/6/30 正式施行。`
+  },
+  fiscal: {
+    id: `fiscal`,
+    name: `財政收支劃分法修正案（爭議攻防）`,
+    proposer: `立法院黨團／委員案（朝野高度對立）`,
+    pubDate: `2025-12-15`,
+    effMode: `none`,
+    customDate: ``,
+    summary: `涉及中央與地方統籌分配款重分配，常出現「逕付二讀」攻防、黨團協商破局與「行政院移請立法院覆議」之憲政張力，適合模擬覆議彈回與 57 席維持門檻！`
+  },
+  custom: {
+    id: `custom`,
+    name: `校園手機使用規範條例草案`,
+    proposer: `立法委員 15 人以上連署／黨團提案`,
+    pubDate: `2026-12-09`,
+    effMode: `none`,
+    customDate: ``,
+    summary: `課堂自訂演練法案，學生可自由測試常規審查、逕付二讀、重付審查、表決票數及行政院覆議等所有分岔路線。`
+  }
+};
+
+const STAGES_INFO = {
+  proposal: {
+    id: `proposal`,
+    tag: `第 1 關・法案起點`,
+    title: `01 提案（政府案 vs. 委員案）`,
+    desc: `法律案可由有提案權的政府機關（行政院、司法院、考試院、監察院）提出，或由立法委員 15 人以上連署／黨團名義提出。提醒：人民沒有直接法律提案權，僅能透過請願或立委連署代為提案。`,
+    law: `法源：《憲法》第 58、87 條、釋字第 3、175 號、《立法院職權行使法》第 75 條`,
+    calloutClass: ``
+  },
+  procedure: {
+    id: `procedure`,
+    tag: `第 2 關・排定議程`,
+    title: `02 程序委員會（排審把關）`,
+    desc: `所有提案送到立法院後，先由「程序委員會」審定提案手續是否完備、是否符合立法院職權，並決定法案排入立法院院會議程的先後順序。`,
+    law: `法源：《立法院程序委員會組織規程》、《立法院職權行使法》第 8 條`,
+    calloutClass: ``
+  },
+  first_reading: {
+    id: `first_reading`,
+    tag: `第 3 關・關鍵分岔閘`,
+    title: `03 一讀會（宣讀標題＋路線分流）`,
+    desc: `院會主席朗讀法案標題後即完成一讀。此時有三個關鍵分流：常規是「交付相關常設委員會審查」；若具急迫性或高度共識，得由出席委員提議並經 20 人以上連署或附議表決通過「逕付二讀」；亦可決議「不予審議」。`,
+    law: `法源：《立法院職權行使法》第 8 條第 2 項`,
+    calloutClass: ``
+  },
+  committee: {
+    id: `committee`,
+    tag: `第 4 關・專業審查`,
+    title: `04 常設委員會審查（8 大專業分工）`,
+    desc: `立法院設有內政、外交國防、經濟、財政、教育文化、交通、司法及法制、社福衛環共 8 個常設委員會。審查時可請官員列席說明，並召開「公聽會」廣納民間與專家意見。`,
+    law: `法源：《立法院各委員會組織法》`,
+    calloutClass: ``
+  },
+  negotiation: {
+    id: `negotiation`,
+    tag: `第 5 關・多黨協商`,
+    title: `05 黨團協商（尊重少數尋求共識）`,
+    desc: `委員會審查若遇朝野政黨意見分歧，可交由「黨團協商」（院長主持，各黨團派代表平等協商），以化解杯葛僵局。若逾 1 個月仍無法達成共識，則由院會定期處理。`,
+    law: `法源：《立法院職權行使法》第 68–72 條`,
+    calloutClass: ``
+  },
+  express_bridge: {
+    id: `express_bridge`,
+    tag: `快車軌道・跳過委員會`,
+    title: `逕付二讀（20 人連署／附議成立）`,
+    desc: `不經常設委員會審查與公聽會討論，法案球直接走高架快車橋進入二讀院會！雖然加速立法，但也常因缺乏委員會專業審查與公民參與，容易引發程序正當性爭議。`,
+    law: `法源：《立法院職權行使法》第 8 條第 2 項（20 人以上連署或附議表決通過）`,
+    calloutClass: `is-teal`
+  },
+  second_reading: {
+    id: `second_reading`,
+    tag: `第 6 關・實質審查核心`,
+    title: `06 二讀會（廣泛討論・逐條表決）`,
+    desc: `立法程序中實質審查的核心階段：朗讀審查報告 → 廣泛討論 → 依次逐條討論 → 提出修正動議與表決。此階段可通過進入三讀，或由 15 人以上連署/附議表決「重付委員會審查」，或「撤銷議案」。（註：法律廢止案完成二讀即可表決！）`,
+    law: `法源：《立法院職權行使法》第 9–10 條`,
+    calloutClass: ``
+  },
+  third_reading: {
+    id: `third_reading`,
+    tag: `第 7 關・最終文字與全文表決`,
+    title: `07 三讀會（文字修正・全文交付表決）`,
+    desc: `原則上於二讀下次會議進行（15 人以上連署/附議表決通過可接續三讀）。除發現內容相互矛盾或牴觸憲法／其他法律外，僅能做「文字修正」。最後須經出席過半數公開表決通過（開會出席門檻須達總額 1/3 即 38 席）。`,
+    law: `法源：《立法院職權行使法》第 11 條、第 6 條（113 席之 1/3 為 38 席）`,
+    calloutClass: ``
+  },
+  exec_review: {
+    id: `exec_review`,
+    tag: `第 8 關・行政立法制衡`,
+    title: `08 行政院檢視與「覆議」決定`,
+    desc: `三讀法案移送行政院。若行政院認無窒礙難行，閣揆副署並請總統公布；若認為「窒礙難行」，得經總統核可於送達 10 日內移請立法院「覆議」，法案球將沿橘色彈回軌彈回立法院重新表決！`,
+    law: `法源：《憲法增修條文》第 3 條第 2 項第 2 款`,
+    calloutClass: `is-orange`
+  },
+  reconsideration: {
+    id: `reconsideration`,
+    tag: `覆議戰場・57 席決戰`,
+    title: `立法院覆議案重表決（全體 1/2 門檻）`,
+    desc: `法案球已彈回立法院！立法院須於 15 日內決議：若經「全體立法委員 1/2 以上（113 席須 ≥ 57 席）」決議維持原案，覆議失敗，行政院院長應即接受；若未達 57 席，覆議成功，原法律案失效！`,
+    law: `法源：《憲法增修條文》第 3 條第 2 項第 2 款`,
+    calloutClass: `is-orange`
+  },
+  president: {
+    id: `president`,
+    tag: `第 9 關・公布程序`,
+    title: `09 行政院長副署・總統 10 日內公布`,
+    desc: `立法院通過之法律案（或覆議維持原案），經行政院長副署後，總統應於收到後 10 日內依法公布，向全國人民昭告新法即將施行。`,
+    law: `法源：《憲法》第 37 條、第 72 條`,
+    calloutClass: ``
+  },
+  effective: {
+    id: `effective`,
+    tag: `終點站・法規生效`,
+    title: `10 正式生效施行（第 3 日生效原則）`,
+    desc: `總統公布後不會立刻生效！若未另訂施行日期，自公布日起算至「第 3 日 0 時 0 分」生效；若需配套與宣導，則可另訂特定施行日。請見下方「第 3 日生效計算器」即時驗算！`,
+    law: `法源：《中央法規標準法》第 13 條、第 14 條`,
+    calloutClass: `is-positive`
+  },
+  rejected: {
+    id: `rejected`,
+    tag: `歸檔終止・未能成法`,
+    title: `法案歸檔終止（未通過／失效）`,
+    desc: `該法案於審議程序中被決議不予審議、撤銷、三讀未通過，或經行政院覆議後未能達全體立委過半數（57 席）維持原案而失效。若要推動須重新提案。`,
+    law: `法源：《立法院職權行使法》、《憲法增修條文》第 3 條`,
+    calloutClass: `is-error`
+  }
+};
+
+const SANDBOX_SCENARIOS = [
+  {
+    id: 0,
+    label: `情境 1｜預算編列困難`,
+    prompt: `立法院三讀通過《財劃法》修正案後，行政院評估將導致中央政府無法合法編列預算、窒礙難行，決定經總統核可後於 10 日內退回立法院重新表決。這是哪一種機制？`,
+    answer: `fu_yi_exec`,
+    station: `exec_review`,
+    explain: `正確！這是「覆議」（《憲法增修條文》第 3 條第 2 項第 2 款）。由行政院對立法院三讀通過的法律案、預算案或條約案發動，若立院未達全體 1/2（57 席）維持原案，原案即失效。`
+  },
+  {
+    id: 1,
+    label: `情境 2｜一讀跳過審查`,
+    prompt: `某緊急防災法案在一讀宣讀標題後，執政黨團代表提議「跳過委員會審查，直接進入二讀」。會議主席必須確認是否有 20 位以上立委連署或支持該提議成案，這 20 人的動作叫什麼？`,
+    answer: `fu_yi_second`,
+    station: `first_reading`,
+    explain: `正確！這是「附議」（或連署）。讓他人提出的動議（如逕付二讀須 20 人、二讀重付審查須 15 人）獲得足夠支持而能交付討論與表決。`
+  },
+  {
+    id: 2,
+    label: `情境 3｜立院翻案重表決`,
+    prompt: `立法院院會剛表決通過某條文，但尚未進入下一程序；幾位當時出席且未發言反對的立委事後發現條文疏漏，於是聯合 20 位以上委員提出相反理由，請求立院對該案重新表決一次。這叫什麼？`,
+    answer: `fu_yi_reconsider`,
+    station: `second_reading`,
+    explain: `正確！這是「復議」（《立法院議事規則》第 42 條）。這是立法院「自己推翻自己剛作出的決議」的內部自我修正程序，同一議案以一次為限。`
+  },
+  {
+    id: 3,
+    label: `情境 4｜段考題文字陷阱`,
+    prompt: `新聞報導誤寫：「行政院針對國會通過之法案不滿，於今日正式向立法院提出『複議』，立院須於 15 日內重新決議。」請問報導中的名詞用法有何問題？`,
+    answer: `fu_yi_trap`,
+    station: `exec_review`,
+    explain: `正確抓出錯字陷阱！「複議」在我國《憲法》與立法院法定程序中並不存在！行政院對窒礙難行法案應提「覆議」，立院內部推翻前決議才是「復議」，而人民公投廢止/通過法律則是「複決」。`
+  },
+  {
+    id: 4,
+    label: `情境 5｜二讀接續三讀`,
+    prompt: `法案在二讀會剛完成逐條表決，依規定三讀應於下次會議進行；但有出席委員提議「今天直接接續進行三讀」，並獲得 15 位以上委員支持成案以便進入表決。這 15 人的支持稱為什麼？`,
+    answer: `fu_yi_second`,
+    station: `third_reading`,
+    explain: `正確！依《立法院職權行使法》第 11 條，二讀後欲於當次會議接續三讀，須有出席委員提議，15 人以上「連署或附議」表決通過，才能打破間隔原則接續三讀。`
+  },
+  {
+    id: 5,
+    label: `情境 6｜與公投「複決」混淆`,
+    prompt: `同學複習筆記寫道：「我國直接民主的公投可以『複決』法律，所以行政院退回立法院重審的制度也叫『複議』。」請問筆記中後者所寫的「複議」屬於哪一種情況？`,
+    answer: `fu_yi_trap`,
+    station: `negotiation`,
+    explain: `正確抓出混淆！公民投票由人民決定保留或廢止法律叫「複決」；行政院退回立法院重審則是「覆議」（翻覆重審），而立法院內部推翻自己剛通過的決議才叫「復議」，我國立法程序並沒有「複議」一詞！`
+  }
+];
+
+const QUIZ_QUESTIONS = [
+  {
+    q: `1. 下列哪一個機關或團體，依我國憲法及大法官解釋「不具有」直接向立法院提出法律案的提案權？`,
+    options: [
+      `A. 行政院與司法院`,
+      `B. 監察院與考試院`,
+      `C. 15 人以上立法委員連署或立法院黨團`,
+      `D. 民間環保團體連署 1 萬人直接送交立法院一讀`
+    ],
+    correct: 3,
+    explain: `我國《憲法》未賦予人民直接向立法院提案的權利。五院中除立法院本身（立委 15 人連署／黨團提案）外，行政院、考試院、司法院、監察院就所掌事項均有提案權；人民僅能透過請願、遊說或請立委代為提案。`
+  },
+  {
+    q: `2. 立法院針對「法律案」進行審議時，下列關於「一讀、二讀、三讀」功能的敘述，何者正確？`,
+    options: [
+      `A. 一讀會由主席朗讀標題，若經 10 人附議即可逕付二讀`,
+      `B. 二讀會負責廣泛討論與逐條表決，是實質審查的核心階段`,
+      `C. 三讀會可重新大幅修改法案核心政策與新增全新章節`,
+      `D. 法律的廢止案也必須完整經過三讀程序才能表決通過`
+    ],
+    correct: 1,
+    explain: `A 錯，逕付二讀須「20 人以上」連署或附議；C 錯，三讀除發現內容互相牴觸或違憲違法外，原則上僅能做「文字修正」；D 錯，法律廢止案不須逐條討論與文字修正，完成二讀即可表決。`
+  },
+  {
+    q: `3. 某法律修正案經立法院三讀通過，總統於 2026 年 12 月 9 日依法公布，且該法並未另訂施行日期。請問該法何時正式發生效力？`,
+    options: [
+      `A. 2026 年 12 月 9 日公布當刻立即生效`,
+      `B. 2026 年 12 月 10 日 0 時 0 分`,
+      `C. 2026 年 12 月 11 日 0 時 0 分`,
+      `D. 2026 年 12 月 12 日 0 時 0 分`
+    ],
+    correct: 2,
+    explain: `依《中央法規標準法》第 13 條「自公布或發布之日起算至第三日起發生效力」：12 月 9 日（第 1 日）、12 月 10 日（第 2 日）、12 月 11 日（第 3 日）的 0 時 0 分正式生效！切勿直接 9＋3＝12！`
+  },
+  {
+    q: `4. 依《憲法增修條文》第 3 條規定，若行政院認為立法院三讀通過的《中央政府總預算案》窒礙難行而移請「覆議」，目前立法院（總額 113 席）至少須有多少位立委決議維持原案，行政院長才應即接受？`,
+    options: [
+      `A. 出席委員過半數（例如 38 人出席時僅須 20 席）`,
+      `B. 全體立法委員 1/3 以上（38 席）`,
+      `C. 全體立法委員 1/2 以上（57 席）`,
+      `D. 全體立法委員 2/3 以上（76 席）`
+    ],
+    correct: 2,
+    explain: `一般三讀表決門檻是「出席過半」（出席門檻為總額 1/3 即 38 席）；但「覆議」維持原案則提高為「全體立法委員二分之一以上」，113 席的一半以上即至少 57 席！`
+  },
+  {
+    q: `5. 關於「覆議」與「復議」的比較，下列敘述何者完全正確？`,
+    options: [
+      `A. 兩者皆由立法委員發動，差異只在於連署人數`,
+      `B. 「覆議」是行政院對立院的制衡；「復議」是立法院內部對原決議重新審議`,
+      `C. 覆議案若維持原案，立法院長應即接受並辭職`,
+      `D. 復議案一旦在院會提出，不須任何人連署或附議即可表決`
+    ],
+    correct: 1,
+    explain: `「覆議」是行政院經總統核可後退回立院之院際制衡；「復議」是立院未反對原決議之出席委員結合 20 人以上連署附議，在同一會期推翻自己先前決議之程序。C 錯在應由「行政院院長」應即接受（非立法院長）。`
+  },
+  {
+    q: `6. 歷史上南非種族隔離法曾完整跑完國會三讀與公布程序，但在現代民主憲政眼中仍不具正當性。這最能說明高一公民課本強調的哪一項觀念？`,
+    options: [
+      `A. 只要經過程序委員會排審，任何法案都具備民主正當性`,
+      `B. 有法定程序不等於具備民主正當性，立法還須反映民意與保障人權`,
+      `C. 國會只要全程網路直播，就算不經三讀也具備法律效力`,
+      `D. 逕付二讀是唯一能確保立法民主正當性的快速機制`
+    ],
+    correct: 1,
+    explain: `課本強調「有法定程序 ≠ 具民主正當性」。真正的正當性不僅要走完形式讀會，更要反映多元民意、經過公開透明審議、尊重少數並受憲法基本人權與民主國原則的拘束。`
+  }
+];
+
+/* ==========================================================================
+   2. APP STATE & PERSISTENCE (notebookAppApi)
+   ========================================================================== */
+
+const appState = {
+  projectorMode: false,
+  billPreset: `sex_crime`,
+  customBillName: `校園手機使用規範條例草案`,
+  currentStage: `proposal`,
+  historyTrail: [`01 提案`],
+  usedExpress: false,
+  usedBounce: false,
+  heardPublicHearing: false,
+  attendees: 85,
+  yesVotes: 56,
+  reconsiderYes: 60,
+  calcPubDate: `2023-02-08`,
+  calcMode: `none`,
+  calcCustomDate: `2023-06-30`,
+  calcBillName: `刑法「妨害性隱私及不實性影像罪」`,
+  selectedConcept: `fu_yi_exec`,
+  activeScenarioIdx: 0,
+  sandboxSolved: {},
+  quizIdx: 0,
+  quizAnswers: {}
+};
+
+function persistState() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+    window.notebookAppApi.setAppState({
+      projectorMode: appState.projectorMode,
+      billPreset: appState.billPreset,
+      customBillName: appState.customBillName,
+      currentStage: appState.currentStage,
+      historyTrail: appState.historyTrail,
+      usedExpress: appState.usedExpress,
+      usedBounce: appState.usedBounce,
+      heardPublicHearing: appState.heardPublicHearing,
+      attendees: appState.attendees,
+      yesVotes: appState.yesVotes,
+      reconsiderYes: appState.reconsiderYes,
+      calcPubDate: appState.calcPubDate,
+      calcMode: appState.calcMode,
+      calcCustomDate: appState.calcCustomDate,
+      calcBillName: appState.calcBillName,
+      selectedConcept: appState.selectedConcept,
+      activeScenarioIdx: appState.activeScenarioIdx,
+      sandboxSolved: appState.sandboxSolved,
+      quizIdx: appState.quizIdx,
+      quizAnswers: appState.quizAnswers
+    }).catch(function () {});
+  }
+}
+
+/* ==========================================================================
+   3. THREE.JS 3D LEGISLATIVE MARBLE-RUN TRACK ENGINE
+   ========================================================================== */
+
+let threeReady = false;
+let scene, camera, renderer;
+let billBall, ballRing, floorBeacon, activeTargetRing;
+let stationMeshes = {};
+let curves = {};
+let animBall = {
+  active: false,
+  curve: null,
+  t: 0,
+  speed: 0.7,
+  onDone: null,
+  pos: new THREE.Vector3(-12, 3.25, -5)
+};
+
+let camState = {
+  mode: `overview`,
+  azimuth: 0.42,
+  elevation: 0.62,
+  distance: 28,
+  target: new THREE.Vector3(0, 1.4, 0.8),
+  desiredTarget: new THREE.Vector3(0, 1.4, 0.8),
+  desiredAzimuth: 0.42,
+  desiredElevation: 0.62,
+  desiredDistance: 28,
+  dragging: false,
+  lastX: 0,
+  lastY: 0
+};
+
+let autoPlayTimer = null;
+let autoPlayRunning = false;
+
+const STATION_COORDS = {
+  proposal:       { x: -12.0, y: 2.8, z: -5.0, label: `01 提案`, kind: `main` },
+  procedure:      { x: -8.5,  y: 2.4, z: -5.0, label: `02 程序委`, kind: `main` },
+  first_reading:  { x: -4.5,  y: 2.0, z: -4.5, label: `03 一讀會`, kind: `main` },
+  express_bridge: { x: 1.0,   y: 3.6, z: -3.5, label: `逕付二讀(20人附議)`, kind: `express` },
+  committee:      { x: -1.5,  y: 1.6, z: 1.5,  label: `04 委員會`, kind: `main` },
+  negotiation:    { x: 3.0,   y: 1.6, z: 3.5,  label: `05 黨團協商`, kind: `main` },
+  second_reading: { x: 6.5,   y: 1.8, z: -0.5, label: `06 二讀會`, kind: `main` },
+  third_reading:  { x: 10.5,  y: 1.5, z: 2.0,  label: `07 三讀表決`, kind: `main` },
+  exec_review:    { x: 9.5,   y: 1.2, z: 6.2,  label: `08 行政院覆議`, kind: `bounce` },
+  reconsideration:{ x: 10.5,  y: 2.4, z: 2.8,  label: `覆議維持(57席)`, kind: `bounce` },
+  president:      { x: 2.0,   y: 0.9, z: 6.8,  label: `09 總統公布`, kind: `main` },
+  effective:      { x: -6.5,  y: 0.6, z: 6.2,  label: `10 第3日生效`, kind: `main` },
+  rejected:       { x: -4.5,  y: 0.5, z: -8.2, label: `歸檔終止`, kind: `reject` }
+};
+
+function readCssColor(varName, fallbackHex) {
+  const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  return val || fallbackHex;
+}
+
+function init3DScene() {
+  const canvas = document.getElementById(`three-canvas`);
+  const shell = document.getElementById(`canvas-shell`);
+  const fallback = document.getElementById(`canvas-fallback`);
+  if (!canvas || !shell || typeof THREE === `undefined`) {
+    if (fallback) fallback.style.display = `block`;
+    if (canvas) canvas.style.display = `none`;
+    return;
+  }
+
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+  } catch (err) {
+    if (fallback) fallback.style.display = `block`;
+    canvas.style.display = `none`;
+    return;
+  }
+
+  threeReady = true;
+  const w = shell.clientWidth || 720;
+  const h = shell.clientHeight || 520;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(readCssColor(`--canvas-bg`, `#f6f7f9`));
+  scene.fog = new THREE.Fog(readCssColor(`--canvas-bg`, `#f6f7f9`), 42, 72);
+
+  camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 150);
+
+  // Lighting
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xcbd2d9, 1.05);
+  scene.add(hemi);
+
+  const dir = new THREE.DirectionalLight(0xffffff, 1.05);
+  dir.position.set(12, 24, 14);
+  dir.castShadow = true;
+  dir.shadow.mapSize.width = 1024;
+  dir.shadow.mapSize.height = 1024;
+  dir.shadow.camera.near = 2;
+  dir.shadow.camera.far = 60;
+  dir.shadow.camera.left = -18;
+  dir.shadow.camera.right = 18;
+  dir.shadow.camera.top = 14;
+  dir.shadow.camera.bottom = -14;
+  scene.add(dir);
+
+  // Architectural Base Board & Grid
+  const boardGeo = new THREE.BoxGeometry(30, 0.5, 20);
+  const boardMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(readCssColor(`--surface-container-low`, `#f3f2f1`)),
+    roughness: 0.9
+  });
+  const board = new THREE.Mesh(boardGeo, boardMat);
+  board.position.set(0, -0.25, 0);
+  board.receiveShadow = true;
+  scene.add(board);
+
+  const grid = new THREE.GridHelper(
+    30,
+    30,
+    new THREE.Color(readCssColor(`--canvas-grid-major`, `#cbd2d9`)),
+    new THREE.Color(readCssColor(`--canvas-grid-minor`, `#e4e7eb`))
+  );
+  grid.position.y = 0.01;
+  scene.add(grid);
+
+  // Build Curved Track Rails & Support Pillars
+  const mainCol = new THREE.Color(readCssColor(`--track-rail-main`, `#1a569e`));
+  const expCol = new THREE.Color(readCssColor(`--track-rail-express`, `#28a197`));
+  const bounceCol = new THREE.Color(readCssColor(`--track-rail-bounce`, `#c75a0a`));
+  const rejCol = new THREE.Color(readCssColor(`--track-rail-reject`, `#7d858c`));
+  const navyCol = new THREE.Color(readCssColor(`--primary`, `#162e51`));
+  const goldCol = new THREE.Color(readCssColor(`--focus-yellow`, `#ffdd00`));
+
+  function buildCurve(key, pts, color, radius) {
+    const vectors = pts.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); });
+    const curve = new THREE.CatmullRomCurve3(vectors);
+    curves[key] = curve;
+    const tubeGeo = new THREE.TubeGeometry(curve, 48, radius || 0.14, 12, false);
+    const tubeMat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.35, metalness: 0.2 });
+    const mesh = new THREE.Mesh(tubeGeo, tubeMat);
+    mesh.castShadow = true;
+    scene.add(mesh);
+    return curve;
+  }
+
+  // Main Rail Segments
+  buildCurve(`proposal_to_procedure`, [[-12, 2.8, -5], [-10.2, 2.6, -5], [-8.5, 2.4, -5]], mainCol);
+  buildCurve(`procedure_to_first`, [[-8.5, 2.4, -5], [-6.5, 2.2, -4.8], [-4.5, 2.0, -4.5]], mainCol);
+  buildCurve(`first_to_committee`, [[-4.5, 2.0, -4.5], [-3.8, 1.85, -1.5], [-1.5, 1.6, 1.5]], mainCol);
+  buildCurve(`committee_to_negotiation`, [[-1.5, 1.6, 1.5], [0.8, 1.6, 3.0], [3.0, 1.6, 3.5]], mainCol);
+  buildCurve(`negotiation_to_second`, [[3.0, 1.6, 3.5], [5.0, 1.7, 1.8], [6.5, 1.8, -0.5]], mainCol);
+  buildCurve(`second_to_third`, [[6.5, 1.8, -0.5], [8.8, 1.65, 0.5], [10.5, 1.5, 2.0]], mainCol);
+  buildCurve(`third_to_exec`, [[10.5, 1.5, 2.0], [10.4, 1.35, 4.2], [9.5, 1.2, 6.2]], mainCol);
+  buildCurve(`exec_to_president`, [[9.5, 1.2, 6.2], [6.0, 1.05, 6.6], [2.0, 0.9, 6.8]], mainCol);
+  buildCurve(`president_to_effective`, [[2.0, 0.9, 6.8], [-2.2, 0.75, 6.6], [-6.5, 0.6, 6.2]], mainCol);
+
+  // Express Rail: 逕付二讀 (20人附議)
+  buildCurve(`first_to_express`, [[-4.5, 2.0, -4.5], [-1.8, 3.1, -4.2], [1.0, 3.6, -3.5]], expCol, 0.13);
+  buildCurve(`express_to_second`, [[1.0, 3.6, -3.5], [4.0, 3.1, -2.2], [6.5, 1.8, -0.5]], expCol, 0.13);
+
+  // Second Reading Re-review Loop (重付審查 15人附議)
+  buildCurve(`second_to_committee_loop`, [[6.5, 1.8, -0.5], [2.2, 2.5, -0.2], [-1.5, 1.6, 1.5]], expCol, 0.09);
+
+  // Executive Bounce Rail (行政院覆議彈回弧線)
+  buildCurve(`exec_bounce_reconsider`, [[9.5, 1.2, 6.2], [12.0, 4.3, 4.8], [10.5, 2.4, 2.8]], bounceCol, 0.15);
+  buildCurve(`reconsider_to_president`, [[10.5, 2.4, 2.8], [7.2, 1.6, 5.2], [2.0, 0.9, 6.8]], bounceCol, 0.12);
+
+  // Rejection / Archive Chutes
+  buildCurve(`first_to_reject`, [[-4.5, 2.0, -4.5], [-4.5, 1.3, -6.5], [-4.5, 0.5, -8.2]], rejCol, 0.1);
+  buildCurve(`second_to_reject`, [[6.5, 1.8, -0.5], [1.5, 1.2, -5.0], [-4.5, 0.5, -8.2]], rejCol, 0.09);
+  buildCurve(`third_to_reject`, [[10.5, 1.5, 2.0], [3.5, 1.1, -4.5], [-4.5, 0.5, -8.2]], rejCol, 0.09);
+  buildCurve(`reconsider_to_reject`, [[10.5, 2.4, 2.8], [3.0, 1.8, -3.8], [-4.5, 0.5, -8.2]], rejCol, 0.09);
+
+  // Build Stations & Pillars
+  Object.keys(STATION_COORDS).forEach(function (key) {
+    const st = STATION_COORDS[key];
+    const group = new THREE.Group();
+    group.position.set(st.x, 0, st.z);
+
+    // Support column
+    const colH = Math.max(0.2, st.y);
+    const colGeo = new THREE.CylinderGeometry(0.18, 0.24, colH, 16);
+    const colMat = new THREE.MeshStandardMaterial({ color: 0xb1b4b6, roughness: 0.7 });
+    const colMesh = new THREE.Mesh(colGeo, colMat);
+    colMesh.position.y = colH / 2;
+    colMesh.castShadow = true;
+    group.add(colMesh);
+
+    // Plinth platform
+    let padColor = mainCol;
+    if (st.kind === `express`) padColor = expCol;
+    if (st.kind === `bounce`) padColor = bounceCol;
+    if (st.kind === `reject`) padColor = rejCol;
+    if (key === `effective`) padColor = new THREE.Color(readCssColor(`--positive`, `#00703c`));
+
+    const padGeo = new THREE.CylinderGeometry(0.88, 0.96, 0.24, 24);
+    const padMat = new THREE.MeshStandardMaterial({ color: padColor, roughness: 0.4, metalness: 0.15 });
+    const padMesh = new THREE.Mesh(padGeo, padMat);
+    padMesh.position.y = st.y;
+    padMesh.castShadow = true;
+    padMesh.receiveShadow = true;
+    group.add(padMesh);
+
+    // Special architectural landmarks: Hemicycle arc at 3rd Reading
+    if (key === `third_reading`) {
+      const arcGeo = new THREE.TorusGeometry(1.35, 0.1, 8, 20, Math.PI);
+      const arcMat = new THREE.MeshStandardMaterial({ color: navyCol, roughness: 0.4 });
+      const arc = new THREE.Mesh(arcGeo, arcMat);
+      arc.position.set(0, st.y + 0.1, -0.2);
+      arc.rotation.x = Math.PI / 2;
+      group.add(arc);
+    }
+
+    // Spring coil indicator at Executive Review
+    if (key === `exec_review`) {
+      const springGeo = new THREE.TorusGeometry(0.7, 0.08, 10, 24);
+      const springMat = new THREE.MeshStandardMaterial({ color: bounceCol, roughness: 0.3 });
+      const spring = new THREE.Mesh(springGeo, springMat);
+      spring.position.y = st.y + 0.22;
+      spring.rotation.x = Math.PI / 2;
+      group.add(spring);
+    }
+
+    scene.add(group);
+    stationMeshes[key] = padMesh;
+  });
+
+  // Active Station Pulsing Ring
+  const ringGeo = new THREE.RingGeometry(1.05, 1.28, 32);
+  const ringMat = new THREE.MeshBasicMaterial({ color: goldCol, side: THREE.DoubleSide });
+  activeTargetRing = new THREE.Mesh(ringGeo, ringMat);
+  activeTargetRing.rotation.x = -Math.PI / 2;
+  scene.add(activeTargetRing);
+
+  // Bill Ball (法案球)
+  const ballGroup = new THREE.Group();
+  const sphereGeo = new THREE.SphereGeometry(0.46, 28, 28);
+  const sphereMat = new THREE.MeshStandardMaterial({
+    color: navyCol,
+    roughness: 0.2,
+    metalness: 0.35
+  });
+  const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+  sphere.castShadow = true;
+  ballGroup.add(sphere);
+
+  const beltGeo = new THREE.TorusGeometry(0.47, 0.06, 12, 28);
+  const beltMat = new THREE.MeshStandardMaterial({ color: goldCol, roughness: 0.25, metalness: 0.4 });
+  const belt = new THREE.Mesh(beltGeo, beltMat);
+  ballGroup.add(belt);
+
+  billBall = ballGroup;
+  const startCoord = STATION_COORDS[appState.currentStage] || STATION_COORDS.proposal;
+  billBall.position.set(startCoord.x, startCoord.y + 0.56, startCoord.z);
+  animBall.pos.copy(billBall.position);
+  scene.add(billBall);
+
+  // Floor Beacon directly below ball
+  const beaconGeo = new THREE.RingGeometry(0.35, 0.52, 24);
+  const beaconMat = new THREE.MeshBasicMaterial({ color: navyCol, side: THREE.DoubleSide, transparent: true, opacity: 0.45 });
+  floorBeacon = new THREE.Mesh(beaconGeo, beaconMat);
+  floorBeacon.rotation.x = -Math.PI / 2;
+  floorBeacon.position.set(startCoord.x, 0.04, startCoord.z);
+  scene.add(floorBeacon);
+
+  // Create Floating HTML Station Labels
+  buildProjectedLabels();
+
+  // Pointer Orbit Events
+  canvas.addEventListener(`pointerdown`, function (e) {
+    camState.dragging = true;
+    camState.lastX = e.clientX;
+    camState.lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener(`pointermove`, function (e) {
+    if (!camState.dragging) return;
+    const dx = e.clientX - camState.lastX;
+    const dy = e.clientY - camState.lastY;
+    camState.lastX = e.clientX;
+    camState.lastY = e.clientY;
+    camState.desiredAzimuth -= dx * 0.008;
+    camState.desiredElevation = Math.max(0.22, Math.min(1.38, camState.desiredElevation + dy * 0.008));
+  });
+
+  canvas.addEventListener(`pointerup`, function (e) {
+    camState.dragging = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  canvas.addEventListener(`wheel`, function (e) {
+    e.preventDefault();
+    camState.desiredDistance = Math.max(12, Math.min(44, camState.desiredDistance + e.deltaY * 0.02));
+  }, { passive: false });
+
+  window.addEventListener(`resize`, handle3DResize);
+  requestAnimationFrame(animate3D);
+}
+
+function buildProjectedLabels() {
+  const overlay = document.getElementById(`labels-overlay`);
+  if (!overlay) return;
+  overlay.innerHTML = ``;
+  Object.keys(STATION_COORDS).forEach(function (key) {
+    const st = STATION_COORDS[key];
+    const btn = document.createElement(`button`);
+    btn.type = `button`;
+    btn.className = `station-pin`;
+    if (st.kind === `express`) btn.classList.add(`is-express`);
+    if (st.kind === `bounce`) btn.classList.add(`is-bounce`);
+    btn.dataset.station = key;
+    btn.textContent = st.label;
+    btn.onclick = function () {
+      jumpBallDirectly(key);
+    };
+    overlay.appendChild(btn);
+  });
+}
+
+function handle3DResize() {
+  if (!threeReady || !renderer || !camera) return;
+  const shell = document.getElementById(`canvas-shell`);
+  if (!shell) return;
+  const w = shell.clientWidth;
+  const h = shell.clientHeight;
+  if (w > 0 && h > 0) {
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+}
+
+let lastFrameTime = performance.now();
+function animate3D(now) {
+  if (!threeReady) return;
+  const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  // Move Bill Ball along active curve
+  if (animBall.active && animBall.curve) {
+    animBall.t += dt * animBall.speed;
+    if (animBall.t >= 1) {
+      animBall.t = 1;
+      animBall.active = false;
+      const p = animBall.curve.getPointAt(1);
+      billBall.position.set(p.x, p.y + 0.56, p.z);
+      const cb = animBall.onDone;
+      animBall.onDone = null;
+      if (typeof cb === `function`) cb();
+    } else {
+      const p = animBall.curve.getPointAt(animBall.t);
+      billBall.position.set(p.x, p.y + 0.56, p.z);
+      billBall.rotation.x += dt * 4.5;
+      billBall.rotation.z -= dt * 3.0;
+    }
+  } else {
+    // Gentle idle hover rotation
+    billBall.rotation.y += dt * 0.9;
+  }
+
+  // Update Floor Beacon & Active Station Ring
+  if (floorBeacon) {
+    floorBeacon.position.set(billBall.position.x, 0.04, billBall.position.z);
+  }
+  const st = STATION_COORDS[appState.currentStage] || STATION_COORDS.proposal;
+  if (activeTargetRing) {
+    activeTargetRing.position.set(st.x, st.y + 0.14, st.z);
+    const pulse = 1 + 0.08 * Math.sin(now * 0.005);
+    activeTargetRing.scale.set(pulse, pulse, 1);
+  }
+
+  // Camera follow mode
+  if (camState.mode === `follow`) {
+    camState.desiredTarget.copy(billBall.position);
+  }
+
+  camState.azimuth += (camState.desiredAzimuth - camState.azimuth) * 0.12;
+  camState.elevation += (camState.desiredElevation - camState.elevation) * 0.12;
+  camState.distance += (camState.desiredDistance - camState.distance) * 0.12;
+  camState.target.lerp(camState.desiredTarget, 0.12);
+
+  const cx = camState.target.x + camState.distance * Math.cos(camState.elevation) * Math.sin(camState.azimuth);
+  const cy = camState.target.y + camState.distance * Math.sin(camState.elevation);
+  const cz = camState.target.z + camState.distance * Math.cos(camState.elevation) * Math.cos(camState.azimuth);
+
+  camera.position.set(cx, cy, cz);
+  camera.lookAt(camState.target);
+
+  renderer.render(scene, camera);
+  updateProjectedLabels();
+  requestAnimationFrame(animate3D);
+}
+
+function updateProjectedLabels() {
+  const overlay = document.getElementById(`labels-overlay`);
+  const shell = document.getElementById(`canvas-shell`);
+  if (!overlay || !shell || !camera) return;
+  const w = shell.clientWidth;
+  const h = shell.clientHeight;
+  const pins = overlay.querySelectorAll(`.station-pin`);
+  const vec = new THREE.Vector3();
+
+  pins.forEach(function (pin) {
+    const key = pin.dataset.station;
+    const st = STATION_COORDS[key];
+    if (!st) return;
+    vec.set(st.x, st.y + 0.9, st.z);
+    vec.project(camera);
+    if (vec.z > 1) {
+      pin.style.display = `none`;
+      return;
+    }
+    pin.style.display = `inline-flex`;
+    const x = (vec.x * 0.5 + 0.5) * w;
+    const y = (-vec.y * 0.5 + 0.5) * h;
+    pin.style.left = x.toFixed(1) + `px`;
+    pin.style.top = y.toFixed(1) + `px`;
+    pin.classList.toggle(`is-current`, key === appState.currentStage);
+  });
+}
+
+/* ==========================================================================
+   4. CAMERA & TRACK ANIMATION CONTROLS
+   ========================================================================== */
+
+function setCameraMode(mode) {
+  camState.mode = mode;
+  [`cam-overview`, `cam-follow`, `cam-bounce`].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove(`is-active`);
+  });
+
+  if (mode === `overview`) {
+    const el = document.getElementById(`cam-overview`);
+    if (el) el.classList.add(`is-active`);
+    camState.desiredTarget.set(0, 1.4, 0.8);
+    camState.desiredAzimuth = 0.42;
+    camState.desiredElevation = 0.62;
+    camState.desiredDistance = 28;
+  } else if (mode === `follow`) {
+    const el = document.getElementById(`cam-follow`);
+    if (el) el.classList.add(`is-active`);
+    camState.desiredDistance = 15;
+    camState.desiredElevation = 0.52;
+  } else if (mode === `bounce`) {
+    const el = document.getElementById(`cam-bounce`);
+    if (el) el.classList.add(`is-active`);
+    camState.desiredTarget.set(8.2, 2.2, 4.4);
+    camState.desiredAzimuth = 0.78;
+    camState.desiredElevation = 0.42;
+    camState.desiredDistance = 16;
+  }
+}
+
+function zoomCamera(delta) {
+  camState.desiredDistance = Math.max(12, Math.min(44, camState.desiredDistance + delta));
+}
+
+function rollBallAlong(curveKey, targetStage, trailLabel, trailClass, onComplete) {
+  const hud = document.getElementById(`hud-ball-state`);
+  if (hud) hud.textContent = `法案球行進中…`;
+
+  appState.currentStage = targetStage;
+  if (trailLabel) {
+    appState.historyTrail.push(trailLabel);
+  }
+  renderStageUI();
+
+  if (threeReady && curves[curveKey] && billBall) {
+    animBall.curve = curves[curveKey];
+    animBall.t = 0;
+    animBall.speed = curveKey === `exec_bounce_reconsider` ? 0.55 : 0.85;
+    animBall.active = true;
+    animBall.onDone = function () {
+      const h = document.getElementById(`hud-ball-state`);
+      if (h) h.textContent = `抵達：${STAGES_INFO[targetStage] ? STAGES_INFO[targetStage].title : targetStage}`;
+      if (typeof onComplete === `function`) onComplete();
+    };
+  } else {
+    if (hud) hud.textContent = `抵達：${STAGES_INFO[targetStage] ? STAGES_INFO[targetStage].title : targetStage}`;
+    if (typeof onComplete === `function`) onComplete();
+  }
+  persistState();
+}
+
+function jumpBallDirectly(stageKey) {
+  stopAutoPlay();
+  appState.currentStage = stageKey;
+  if (threeReady && billBall && STATION_COORDS[stageKey]) {
+    animBall.active = false;
+    const st = STATION_COORDS[stageKey];
+    billBall.position.set(st.x, st.y + 0.56, st.z);
+  }
+  const hud = document.getElementById(`hud-ball-state`);
+  if (hud && STAGES_INFO[stageKey]) {
+    hud.textContent = `目前位置：${STAGES_INFO[stageKey].title}`;
+  }
+  renderStageUI();
+  persistState();
+}
+
+/* ==========================================================================
+   5. STAGE LOGIC & CONTROL DECK RENDERING
+   ========================================================================== */
+
+function selectBillPreset(presetId) {
+  stopAutoPlay();
+  appState.billPreset = presetId;
+  const p = BILL_PRESETS[presetId] || BILL_PRESETS.sex_crime;
+
+  const customRow = document.getElementById(`custom-bill-row`);
+  if (customRow) {
+    customRow.style.display = presetId === `custom` ? `flex` : `none`;
+  }
+
+  // Sync Effective Date Calculator with selected preset
+  appState.calcPubDate = p.pubDate;
+  appState.calcMode = p.effMode;
+  appState.calcCustomDate = p.customDate || `2023-06-30`;
+  appState.calcBillName = presetId === `custom` ? appState.customBillName : p.name;
+
+  const pubEl = document.getElementById(`calc-pub-date`);
+  const modeEl = document.getElementById(`calc-mode`);
+  const cusEl = document.getElementById(`calc-custom-date`);
+  if (pubEl) pubEl.value = appState.calcPubDate;
+  if (modeEl) modeEl.value = appState.calcMode;
+  if (cusEl && p.customDate) cusEl.value = p.customDate;
+
+  updateEffectiveCalc();
+  resetTrackToStart();
+}
+
+function updateCustomBillTitle(val) {
+  appState.customBillName = val.trim() || `課堂自訂法案草案`;
+  appState.calcBillName = appState.customBillName;
+  updateHeaderStatus();
+  updateEffectiveCalc();
+  persistState();
+}
+
+function resetTrackToStart() {
+  stopAutoPlay();
+  appState.historyTrail = [`01 提案`];
+  appState.usedExpress = false;
+  appState.usedBounce = false;
+  appState.heardPublicHearing = false;
+  jumpBallDirectly(`proposal`);
+}
+
+function renderStageUI() {
+  const stage = STAGES_INFO[appState.currentStage] || STAGES_INFO.proposal;
+  const callout = document.getElementById(`stage-callout`);
+  const tagEl = document.getElementById(`stage-tag`);
+  const titleEl = document.getElementById(`stage-title`);
+  const descEl = document.getElementById(`stage-desc`);
+  const lawEl = document.getElementById(`stage-law`);
+  const gatePanel = document.getElementById(`gate-panel`);
+
+  if (callout) {
+    callout.className = `stage-callout ${stage.calloutClass || ``}`.trim();
+  }
+  if (tagEl) tagEl.textContent = stage.tag;
+  if (titleEl) titleEl.textContent = stage.title;
+  if (descEl) descEl.textContent = stage.desc;
+  if (lawEl) lawEl.textContent = stage.law;
+
+  // Render Trail Chips
+  const trailWrap = document.getElementById(`trail-chips`);
+  if (trailWrap) {
+    trailWrap.innerHTML = appState.historyTrail.map(function (item) {
+      let cls = `trail-chip`;
+      if (item.indexOf(`逕付`) !== -1 || item.indexOf(`重付`) !== -1) cls += ` is-express`;
+      if (item.indexOf(`覆議`) !== -1) cls += ` is-bounce`;
+      return `<span class="${cls}">${item}</span>`;
+    }).join(` → `);
+  }
+
+  // Render Gate Controls for current stage
+  if (!gatePanel) return;
+
+  if (appState.currentStage === `proposal`) {
+    const preset = BILL_PRESETS[appState.billPreset] || BILL_PRESETS.sex_crime;
+    gatePanel.innerHTML = `
+      <p class="field-hint" style="margin:0;"><strong>法案說明：</strong>${preset.summary}</p>
+      <div class="gate-actions">
+        <button type="button" class="button" onclick="stepProposalToProcedure('政府案')">以「政府案」送程序委員會</button>
+        <button type="button" class="button button--secondary" onclick="stepProposalToProcedure('委員案(15人連署/黨團)')">以「委員案」送程序委員會</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `procedure`) {
+    gatePanel.innerHTML = `
+      <span class="field-label">程序委員會決策</span>
+      <div class="gate-actions">
+        <button type="button" class="button" onclick="rollBallAlong('procedure_to_first', 'first_reading', '02 程序委員會排審')">排入議程 → 進入一讀會</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `first_reading`) {
+    gatePanel.innerHTML = `
+      <span class="field-label">一讀會後路線分流（請選擇軌道開關）</span>
+      <div class="gate-actions">
+        <button type="button" class="button" onclick="rollBallAlong('first_to_committee', 'committee', '03 一讀→交付委員會')">交付常設委員會審查（常規）</button>
+        <button type="button" class="button button--accent-teal" onclick="triggerExpressTrack()">逕付二讀（須20人附議・快車道）</button>
+        <button type="button" class="button button--secondary" onclick="rollBallAlong('first_to_reject', 'rejected', '一讀不予審議')">不予審議（歸檔）</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `express_bridge`) {
+    gatePanel.innerHTML = `
+      <span class="field-label">法案球正位於「逕付二讀」高架軌道</span>
+      <div class="gate-actions">
+        <button type="button" class="button button--accent-teal" onclick="rollBallAlong('express_to_second', 'second_reading', '06 逕付抵達二讀')">直接進入二讀院會</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `committee`) {
+    gatePanel.innerHTML = `
+      <span class="field-label">常設委員會審查動作</span>
+      <div class="gate-actions">
+        <button type="button" class="button button--secondary" onclick="togglePublicHearing(this)">${appState.heardPublicHearing ? `已召開公聽會廣納民意` : `召開公聽會聽取民間意見`}</button>
+        <button type="button" class="button" onclick="rollBallAlong('committee_to_negotiation', 'negotiation', '05 交付黨團協商')">有分歧→交黨團協商</button>
+        <button type="button" class="button button--secondary" onclick="rollBallAlong('negotiation_to_second', 'second_reading', '04 委員會審查通過→二讀')">有共識→直接送二讀</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `negotiation`) {
+    gatePanel.innerHTML = `
+      <span class="field-label">黨團協商結果</span>
+      <div class="gate-actions">
+        <button type="button" class="button" onclick="rollBallAlong('negotiation_to_second', 'second_reading', '06 二讀會')">達成共識／逾 1 個月送院會二讀</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `second_reading`) {
+    gatePanel.innerHTML = `
+      <span class="field-label">二讀會實質審查（廣泛討論 → 逐條討論 → 修正動議）</span>
+      <div class="gate-actions">
+        <button type="button" class="button" onclick="rollBallAlong('second_to_third', 'third_reading', '07 進入三讀')">二讀通過 → 進入三讀會</button>
+        <button type="button" class="button button--accent-teal" onclick="rollBallAlong('second_to_committee_loop', 'committee', '重付委員會審查(15人附議)')">重付審查（15人連署/附議）</button>
+        <button type="button" class="button button--secondary" onclick="rollBallAlong('second_to_reject', 'rejected', '二讀撤銷議案')">撤銷議案</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `third_reading`) {
+    const quorumOk = appState.attendees >= 38;
+    const neededYes = Math.floor(appState.attendees / 2) + 1;
+    const passOk = quorumOk && appState.yesVotes >= neededYes;
+    const pct = Math.min(100, Math.round((appState.yesVotes / Math.max(1, appState.attendees)) * 100));
+
+    gatePanel.innerHTML = `
+      <div class="vote-sim-box">
+        <span class="field-label">三讀會表決器模擬（總額 113 席｜出席須 ≥ 38 席｜出席過半同意通過）</span>
+        <div class="slider-pair">
+          <div>
+            <label class="field-label" for="slider-attendees">出席人數（目前 ${appState.attendees} 席 / 門檻 38 席）</label>
+            <input type="range" class="range-input" id="slider-attendees" min="20" max="113" value="${appState.attendees}" oninput="syncAttendeesFromSlider(this.value)">
+          </div>
+          <div>
+            <label class="field-label" for="num-attendees">席次</label>
+            <input type="number" class="input-box" id="num-attendees" min="20" max="113" value="${appState.attendees}" oninput="syncAttendeesFromNumber(this.value)">
+          </div>
+        </div>
+        <div class="slider-pair">
+          <div>
+            <label class="field-label" for="slider-yes">贊成票數（目前 ${appState.yesVotes} 票 / 過半須 ≥ ${neededYes} 票）</label>
+            <input type="range" class="range-input" id="slider-yes" min="0" max="${appState.attendees}" value="${Math.min(appState.yesVotes, appState.attendees)}" oninput="syncYesFromSlider(this.value)">
+          </div>
+          <div>
+            <label class="field-label" for="num-yes">票數</label>
+            <input type="number" class="input-box" id="num-yes" min="0" max="${appState.attendees}" value="${Math.min(appState.yesVotes, appState.attendees)}" oninput="syncYesFromNumber(this.value)">
+          </div>
+        </div>
+        <div class="vote-meter" aria-label="贊成比例條">
+          <div class="vote-meter-fill" style="width:${pct}%;"></div>
+          <div class="vote-meter-threshold" style="left:50%;"></div>
+        </div>
+        <div class="vote-verdict ${passOk ? `pass` : `fail`}">
+          ${!quorumOk ? `流會：出席未達 1/3（38 席），不得開會表決！` : passOk ? `表決通過！（贊成 ${appState.yesVotes} ≥ ${neededYes} 票）可移送行政院與總統` : `未過半不通過！（贊成 ${appState.yesVotes} < ${neededYes} 票）若同票則由主席裁決`}
+        </div>
+      </div>
+      <div class="gate-actions">
+        <button type="button" class="button" ${passOk ? `` : `disabled`} onclick="rollBallAlong('third_to_exec', 'exec_review', '三讀通過')">三讀通過 → 送行政院</button>
+        <button type="button" class="button button--secondary" onclick="rollBallAlong('third_to_reject', 'rejected', '三讀不通過')">三讀否決（重新提案）</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `exec_review`) {
+    gatePanel.innerHTML = `
+      <span class="field-label">行政院面臨三讀法案的兩條憲政道路</span>
+      <div class="gate-actions">
+        <button type="button" class="button button--accent-orange" onclick="triggerExecBounce()">認窒礙難行 → 提請「覆議」彈回立法院</button>
+        <button type="button" class="button" onclick="rollBallAlong('exec_to_president', 'president', '行政院長副署→送總統公布')">無異議 → 閣揆副署並送總統公布</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `reconsideration`) {
+    const passMaintain = appState.reconsiderYes >= 57;
+    const pct = Math.min(100, Math.round((appState.reconsiderYes / 113) * 100));
+    gatePanel.innerHTML = `
+      <div class="vote-sim-box">
+        <span class="field-label">覆議決戰表決器（須「全體立委 1/2 以上」即 ≥ 57 席維持原案）</span>
+        <div class="slider-pair">
+          <div>
+            <label class="field-label" for="slider-reconsider">贊成維持原案票數（目前 ${appState.reconsiderYes} 席 / 門檻 57 席）</label>
+            <input type="range" class="range-input" id="slider-reconsider" min="0" max="113" value="${appState.reconsiderYes}" oninput="syncReconsiderFromSlider(this.value)">
+          </div>
+          <div>
+            <label class="field-label" for="num-reconsider">席次</label>
+            <input type="number" class="input-box" id="num-reconsider" min="0" max="113" value="${appState.reconsiderYes}" oninput="syncReconsiderFromNumber(this.value)">
+          </div>
+        </div>
+        <div class="vote-meter">
+          <div class="vote-meter-fill" style="width:${pct}%;"></div>
+          <div class="vote-meter-threshold" style="left:50%;"></div>
+        </div>
+        <div class="vote-verdict ${passMaintain ? `pass` : `fail`}">
+          ${passMaintain ? `維持原案成功（${appState.reconsiderYes} ≥ 57 席）！覆議失敗，行政院長「應即接受」並送總統公布` : `未達 57 席（${appState.reconsiderYes} < 57 席）！覆議成功，原法律案失效！`}
+        </div>
+      </div>
+      <div class="gate-actions">
+        <button type="button" class="button" ${passMaintain ? `` : `disabled`} onclick="rollBallAlong('reconsider_to_president', 'president', '覆議維持原案(≥57席)→送公布')">維持原案 → 送總統公布</button>
+        <button type="button" class="button button--secondary" ${!passMaintain ? `` : `disabled`} onclick="rollBallAlong('reconsider_to_reject', 'rejected', '覆議成功(<57席)→原案失效')">原案失效 → 落入歸檔</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `president`) {
+    gatePanel.innerHTML = `
+      <span class="field-label">總統公布法律（收到後 10 日內）</span>
+      <div class="gate-actions">
+        <button type="button" class="button" onclick="rollBallAlong('president_to_effective', 'effective', '09 總統公布')">完成公布 → 前往第 3 日生效終點</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `effective`) {
+    const ansEl = document.getElementById(`calc-answer-text`);
+    const effDateStr = ansEl ? ansEl.textContent : `2023 年 2 月 10 日 00:00`;
+    gatePanel.innerHTML = `
+      <div class="vote-verdict pass">
+        恭喜闖關成功！本法預計正式生效時間：<strong>${effDateStr}</strong>
+      </div>
+      <div class="gate-actions">
+        <button type="button" class="button" onclick="jumpToSection('sec-calc')">前往第 3 日生效計算器調整日期</button>
+        <button type="button" class="button button--secondary" onclick="resetTrackToStart()">重跑另一條軌道</button>
+      </div>
+    `;
+  } else if (appState.currentStage === `rejected`) {
+    gatePanel.innerHTML = `
+      <div class="vote-verdict fail">
+        本案未能通過並已歸檔終止，如欲立法須重新提案。
+      </div>
+      <div class="gate-actions">
+        <button type="button" class="button" onclick="resetTrackToStart()">法案球回到 01 起跑點</button>
+      </div>
+    `;
+  }
+
+  updateHeaderStatus();
+}
+
+function stepProposalToProcedure(typeLabel) {
+  rollBallAlong(`proposal_to_procedure`, `procedure`, `02 程序委(${typeLabel})`);
+}
+
+function triggerExpressTrack() {
+  appState.usedExpress = true;
+  rollBallAlong(`first_to_express`, `express_bridge`, `逕付二讀(20人附議)`, `is-express`);
+}
+
+function togglePublicHearing(btn) {
+  appState.heardPublicHearing = !appState.heardPublicHearing;
+  if (appState.heardPublicHearing) {
+    appState.historyTrail.push(`召開公聽會`);
+  }
+  renderStageUI();
+  persistState();
+}
+
+function triggerExecBounce() {
+  appState.usedBounce = true;
+  setCameraMode(`bounce`);
+  rollBallAlong(`exec_bounce_reconsider`, `reconsideration`, `行政院覆議彈回`, `is-bounce`);
+}
+
+/* Dual-input handlers for 3rd Reading & Reconsideration (following defensive_js.md) */
+function syncAttendeesFromSlider(val) {
+  const n = Math.max(20, Math.min(113, parseInt(val, 10) || 38));
+  appState.attendees = n;
+  if (appState.yesVotes > n) appState.yesVotes = n;
+  const numEl = document.getElementById(`num-attendees`);
+  if (numEl) numEl.value = n;
+  renderStageUI();
+  persistState();
+}
+
+function syncAttendeesFromNumber(val) {
+  const n = Math.max(20, Math.min(113, parseInt(val, 10) || 20));
+  appState.attendees = n;
+  if (appState.yesVotes > n) appState.yesVotes = n;
+  const sliderEl = document.getElementById(`slider-attendees`);
+  if (sliderEl) sliderEl.value = n;
+  renderStageUI();
+  persistState();
+}
+
+function syncYesFromSlider(val) {
+  const y = Math.max(0, Math.min(appState.attendees, parseInt(val, 10) || 0));
+  appState.yesVotes = y;
+  const numEl = document.getElementById(`num-yes`);
+  if (numEl) numEl.value = y;
+  renderStageUI();
+  persistState();
+}
+
+function syncYesFromNumber(val) {
+  const y = Math.max(0, Math.min(appState.attendees, parseInt(val, 10) || 0));
+  appState.yesVotes = y;
+  const sliderEl = document.getElementById(`slider-yes`);
+  if (sliderEl) sliderEl.value = y;
+  renderStageUI();
+  persistState();
+}
+
+function syncReconsiderFromSlider(val) {
+  const r = Math.max(0, Math.min(113, parseInt(val, 10) || 0));
+  appState.reconsiderYes = r;
+  const numEl = document.getElementById(`num-reconsider`);
+  if (numEl) numEl.value = r;
+  renderStageUI();
+  persistState();
+}
+
+function syncReconsiderFromNumber(val) {
+  const r = Math.max(0, Math.min(113, parseInt(val, 10) || 0));
+  appState.reconsiderYes = r;
+  const sliderEl = document.getElementById(`slider-reconsider`);
+  if (sliderEl) sliderEl.value = r;
+  renderStageUI();
+  persistState();
+}
+
+/* Auto-Play Regular Track Sequence */
+function stopAutoPlay() {
+  if (autoPlayTimer) {
+    clearTimeout(autoPlayTimer);
+    autoPlayTimer = null;
+  }
+  autoPlayRunning = false;
+  const btn = document.getElementById(`btn-autoplay`);
+  if (btn) btn.innerHTML = `<i data-lucide="play" width="15" height="15" aria-hidden="true"></i><span>自動演示完整常規流程</span>`;
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function toggleAutoPlay() {
+  if (autoPlayRunning) {
+    stopAutoPlay();
+    return;
+  }
+  resetTrackToStart();
+  autoPlayRunning = true;
+  setCameraMode(`overview`);
+  const btn = document.getElementById(`btn-autoplay`);
+  if (btn) btn.innerHTML = `<i data-lucide="square" width="15" height="15" aria-hidden="true"></i><span>停止自動演示</span>`;
+  if (window.lucide) window.lucide.createIcons();
+
+  const sequence = [
+    [`proposal_to_procedure`, `procedure`, `02 程序委員會`],
+    [`procedure_to_first`, `first_reading`, `03 一讀會`],
+    [`first_to_committee`, `committee`, `04 常設委員會`],
+    [`committee_to_negotiation`, `negotiation`, `05 黨團協商`],
+    [`negotiation_to_second`, `second_reading`, `06 二讀會`],
+    [`second_to_third`, `third_reading`, `07 三讀通過`],
+    [`third_to_exec`, `exec_review`, `08 行政院副署`],
+    [`exec_to_president`, `president`, `09 總統公布`],
+    [`president_to_effective`, `effective`, `10 第3日生效`]
+  ];
+
+  let idx = 0;
+  function runNext() {
+    if (!autoPlayRunning || idx >= sequence.length) {
+      stopAutoPlay();
+      return;
+    }
+    const step = sequence[idx];
+    idx += 1;
+    rollBallAlong(step[0], step[1], step[2], ``, function () {
+      if (autoPlayRunning) {
+        autoPlayTimer = setTimeout(runNext, 420);
+      }
+    });
+  }
+  autoPlayTimer = setTimeout(runNext, 250);
+}
+
+/* ==========================================================================
+   6. EFFECTIVE DATE CALCULATOR (3RD DAY RULE)
+   ========================================================================== */
+
+function parseLocalDate(str) {
+  if (!str) return null;
+  const parts = str.split(`-`);
+  if (parts.length !== 3) return null;
+  const y = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  const d = parseInt(parts[2], 10);
+  if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+  return new Date(y, m - 1, d);
+}
+
+function addDays(dateObj, days) {
+  const res = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+  res.setDate(res.getDate() + days);
+  return res;
+}
+
+function formatZhDate(dateObj) {
+  const weekdays = [`日`, `一`, `二`, `三`, `四`, `五`, `六`];
+  return `${dateObj.getFullYear()} 年 ${dateObj.getMonth() + 1} 月 ${dateObj.getDate()} 日（週${weekdays[dateObj.getDay()]}）`;
+}
+
+function formatShortDate(dateObj) {
+  return `${dateObj.getFullYear()}/${dateObj.getMonth() + 1}/${dateObj.getDate()}`;
+}
+
+function loadDatePreset(pubStr, mode, customStr, billTitle) {
+  appState.calcPubDate = pubStr;
+  appState.calcMode = mode;
+  if (customStr) appState.calcCustomDate = customStr;
+  appState.calcBillName = billTitle;
+
+  const pubEl = document.getElementById(`calc-pub-date`);
+  const modeEl = document.getElementById(`calc-mode`);
+  const cusEl = document.getElementById(`calc-custom-date`);
+  if (pubEl) pubEl.value = pubStr;
+  if (modeEl) modeEl.value = mode;
+  if (cusEl && customStr) cusEl.value = customStr;
+
+  updateEffectiveCalc();
+  persistState();
+}
+
+function updateEffectiveCalc() {
+  const pubEl = document.getElementById(`calc-pub-date`);
+  const modeEl = document.getElementById(`calc-mode`);
+  const cusEl = document.getElementById(`calc-custom-date`);
+  const cusWrap = document.getElementById(`calc-custom-wrap`);
+  const cusErr = document.getElementById(`calc-custom-error`);
+
+  if (pubEl) appState.calcPubDate = pubEl.value || `2023-02-08`;
+  if (modeEl) appState.calcMode = modeEl.value || `none`;
+  if (cusEl) appState.calcCustomDate = cusEl.value || `2023-06-30`;
+
+  if (cusWrap) {
+    cusWrap.style.display = appState.calcMode === `custom` ? `block` : `none`;
+  }
+
+  const d1 = parseLocalDate(appState.calcPubDate) || new Date(2023, 1, 8);
+  const d2 = addDays(d1, 1);
+  const d3 = addDays(d1, 2);
+  const wrongD4 = addDays(d1, 3);
+
+  const badgeEl = document.getElementById(`calc-bill-badge`);
+  const ansEl = document.getElementById(`calc-answer-text`);
+  const expEl = document.getElementById(`calc-answer-explain`);
+  const stripEl = document.getElementById(`calc-three-day-strip`);
+  const trapTitleEl = document.getElementById(`calc-trap-title`);
+  const trapTextEl = document.getElementById(`calc-trap-text`);
+
+  if (badgeEl) badgeEl.textContent = `${appState.calcBillName}｜生效判定`;
+
+  if (appState.calcMode === `none`) {
+    if (cusErr) cusErr.style.display = `none`;
+    if (ansEl) ansEl.textContent = `${formatZhDate(d3)} 00:00`;
+    if (expEl) expEl.textContent = `未另訂施行日，依《中央法規標準法》第 13 條自公布日 ${formatShortDate(d1)} 起算至第 3 日生效。`;
+    if (trapTitleEl) trapTitleEl.textContent = `段考易錯提醒：為什麼 ${formatShortDate(d1)} 公布不是 ${formatShortDate(wrongD4)} 生效？`;
+    if (trapTextEl) trapTextEl.textContent = `「自公布之日起算至第三日」包含公布當天為第 1 日（${formatShortDate(d1)}）、隔天為第 2 日（${formatShortDate(d2)}）、第 3 日（${formatShortDate(d3)}）的 0 時 0 分正式生效。`;
+
+    if (stripEl) {
+      stripEl.innerHTML = `
+        <div class="day-tile">
+          <div class="day-tile-num">第 1 日（含公布當天）</div>
+          <div class="day-tile-date">${formatShortDate(d1)}</div>
+          <div class="day-tile-note">總統正式公布，尚未生效</div>
+        </div>
+        <div class="day-tile">
+          <div class="day-tile-num">第 2 日（緩衝宣導）</div>
+          <div class="day-tile-date">${formatShortDate(d2)}</div>
+          <div class="day-tile-note">法規公布第 2 日，仍未生效</div>
+        </div>
+        <div class="day-tile is-effective">
+          <div class="day-tile-num">第 3 日（正式生效）</div>
+          <div class="day-tile-date">${formatShortDate(d3)} 00:00</div>
+          <div class="day-tile-note">依法開始發生法律效力</div>
+        </div>
+      `;
+    }
+  } else {
+    const customD = parseLocalDate(appState.calcCustomDate) || addDays(d1, 30);
+    const isBeforePub = customD.getTime() < d1.getTime();
+    if (cusErr) {
+      if (isBeforePub) {
+        cusErr.style.display = `block`;
+        cusErr.textContent = `注意：所選施行日早於公布日，原則上法律施行日應在公布日之後（除非法律明文溯及既往或另設過渡）。`;
+      } else {
+        cusErr.style.display = `none`;
+      }
+    }
+    if (ansEl) ansEl.textContent = `${formatZhDate(customD)} 00:00`;
+    if (expEl) expEl.textContent = `本法另訂施行日，故不適用原則上第 3 日（${formatShortDate(d3)}），而延至 ${formatShortDate(customD)} 正式施行。`;
+    if (trapTitleEl) trapTitleEl.textContent = `為什麼有時要「另訂施行日」？`;
+    if (trapTextEl) trapTextEl.textContent = `如《道路交通管理處罰條例》與《國民法官法》，因行政機關需時間訂定子法與配套措施，或須向社會大眾宣導，故另訂較長的緩衝期避免人民無所適從。`;
+
+    if (stripEl) {
+      stripEl.innerHTML = `
+        <div class="day-tile">
+          <div class="day-tile-num">總統公布日</div>
+          <div class="day-tile-date">${formatShortDate(d1)}</div>
+          <div class="day-tile-note">完成公布程序</div>
+        </div>
+        <div class="day-tile">
+          <div class="day-tile-num">原則上第 3 日（未採行）</div>
+          <div class="day-tile-date">${formatShortDate(d3)}</div>
+          <div class="day-tile-note">因有配套需求而延後</div>
+        </div>
+        <div class="day-tile is-effective">
+          <div class="day-tile-num">明定正式施行日</div>
+          <div class="day-tile-date">${formatShortDate(customD)} 00:00</div>
+          <div class="day-tile-note">依條文另訂日期上路</div>
+        </div>
+      `;
+    }
+  }
+}
+
+/* ==========================================================================
+   7. FOUR-CONCEPT SANDBOX & QUIZ LOGIC
+   ========================================================================== */
+
+function selectConcept(conceptKey) {
+  appState.selectedConcept = conceptKey;
+  document.querySelectorAll(`.concept-card`).forEach(function (card) {
+    card.classList.toggle(`is-selected`, card.dataset.concept === conceptKey);
+  });
+  [`fu_yi_exec`, `fu_yi_second`, `fu_yi_reconsider`, `fu_yi_trap`].forEach(function (k) {
+    const row = document.getElementById(`row-${k}`);
+    if (row) row.classList.toggle(`is-highlighted`, k === conceptKey);
+  });
+  persistState();
+}
+
+function focus3DConcept(stationKey) {
+  if (stationKey === `exec_review`) {
+    setCameraMode(`bounce`);
+  } else {
+    setCameraMode(`follow`);
+  }
+  jumpBallDirectly(stationKey);
+  jumpToSection(`sec-track`);
+}
+
+function renderSandbox() {
+  const listEl = document.getElementById(`scenario-list`);
+  const labelEl = document.getElementById(`sandbox-case-label`);
+  const textEl = document.getElementById(`sandbox-case-text`);
+  const progEl = document.getElementById(`sandbox-progress-tag`);
+  const fbEl = document.getElementById(`sandbox-feedback`);
+
+  const solvedCount = Object.keys(appState.sandboxSolved).filter(function (k) {
+    return appState.sandboxSolved[k] === true;
+  }).length;
+  if (progEl) progEl.textContent = `演練進度 ${solvedCount} / ${SANDBOX_SCENARIOS.length}`;
+
+  if (listEl) {
+    listEl.innerHTML = SANDBOX_SCENARIOS.map(function (sc, idx) {
+      const done = appState.sandboxSolved[sc.id] === true;
+      const cls = `scenario-btn ${idx === appState.activeScenarioIdx ? `is-active` : ``}`;
+      return `<button type="button" class="${cls}" onclick="selectSandboxScenario(${idx})">${sc.label}${done ? ` ✓` : ``}</button>`;
+    }).join(``);
+  }
+
+  const current = SANDBOX_SCENARIOS[appState.activeScenarioIdx] || SANDBOX_SCENARIOS[0];
+  if (labelEl) labelEl.textContent = current.label;
+  if (textEl) textEl.textContent = current.prompt;
+
+  // Reset choice button styles
+  document.querySelectorAll(`#sandbox-choices .choice-btn`).forEach(function (btn) {
+    btn.classList.remove(`is-correct`, `is-wrong`);
+  });
+  if (fbEl) fbEl.style.display = `none`;
+  updateHeaderStatus();
+}
+
+function selectSandboxScenario(idx) {
+  appState.activeScenarioIdx = idx;
+  renderSandbox();
+  persistState();
+}
+
+function answerSandbox(choiceKey) {
+  const current = SANDBOX_SCENARIOS[appState.activeScenarioIdx] || SANDBOX_SCENARIOS[0];
+  const isRight = choiceKey === current.answer;
+  const fbEl = document.getElementById(`sandbox-feedback`);
+  const fbTitle = document.getElementById(`sandbox-fb-title`);
+  const fbBody = document.getElementById(`sandbox-fb-body`);
+
+  document.querySelectorAll(`#sandbox-choices .choice-btn`).forEach(function (btn) {
+    btn.classList.remove(`is-correct`, `is-wrong`);
+    if (btn.dataset.ans === choiceKey) {
+      btn.classList.add(isRight ? `is-correct` : `is-wrong`);
+    }
+    if (btn.dataset.ans === current.answer && !isRight) {
+      btn.classList.add(`is-correct`);
+    }
+  });
+
+  if (isRight) {
+    appState.sandboxSolved[current.id] = true;
+  }
+
+  selectConcept(current.answer);
+
+  if (fbEl && fbTitle && fbBody) {
+    fbEl.style.display = `block`;
+    fbEl.className = `feedback-box ${isRight ? `is-correct` : `is-wrong`}`;
+    fbTitle.textContent = isRight ? `判斷正確！` : `再想一下！正確概念是「${getConceptTitle(current.answer)}」`;
+    fbBody.textContent = current.explain;
+  }
+
+  renderSandboxProgressOnly();
+  persistState();
+}
+
+function renderSandboxProgressOnly() {
+  const progEl = document.getElementById(`sandbox-progress-tag`);
+  const solvedCount = Object.keys(appState.sandboxSolved).filter(function (k) {
+    return appState.sandboxSolved[k] === true;
+  }).length;
+  if (progEl) progEl.textContent = `演練進度 ${solvedCount} / ${SANDBOX_SCENARIOS.length}`;
+  updateHeaderStatus();
+}
+
+function getConceptTitle(key) {
+  if (key === `fu_yi_exec`) return `覆議`;
+  if (key === `fu_yi_second`) return `附議`;
+  if (key === `fu_yi_reconsider`) return `復議`;
+  return `複議（非立院法定詞／錯字陷阱）`;
+}
+
+/* Classroom Quiz */
+function renderQuiz() {
+  const qObj = QUIZ_QUESTIONS[appState.quizIdx] || QUIZ_QUESTIONS[0];
+  const progEl = document.getElementById(`quiz-progress-tag`);
+  const qTextEl = document.getElementById(`quiz-question-text`);
+  const optsEl = document.getElementById(`quiz-options`);
+  const fbEl = document.getElementById(`quiz-feedback`);
+  const fbTitle = document.getElementById(`quiz-fb-title`);
+  const fbBody = document.getElementById(`quiz-fb-body`);
+
+  if (progEl) progEl.textContent = `第 ${appState.quizIdx + 1} / ${QUIZ_QUESTIONS.length} 題`;
+  if (qTextEl) qTextEl.textContent = qObj.q;
+
+  const userAns = appState.quizAnswers[appState.quizIdx];
+  const hasAnswered = typeof userAns === `number`;
+
+  if (optsEl) {
+    optsEl.innerHTML = qObj.options.map(function (optText, idx) {
+      let cls = `choice-btn`;
+      if (hasAnswered) {
+        if (idx === qObj.correct) cls += ` is-correct`;
+        else if (idx === userAns) cls += ` is-wrong`;
+      }
+      return `<button type="button" class="${cls}" onclick="answerQuiz(${idx})"><span>${optText}</span></button>`;
+    }).join(``);
+  }
+
+  if (fbEl && fbTitle && fbBody) {
+    if (hasAnswered) {
+      const ok = userAns === qObj.correct;
+      fbEl.style.display = `block`;
+      fbEl.className = `feedback-box ${ok ? `is-correct` : `is-wrong`}`;
+      fbTitle.textContent = ok ? `答對了！` : `答錯了，正確答案為選項 ${[`A`, `B`, `C`, `D`][qObj.correct]}`;
+      fbBody.textContent = qObj.explain;
+    } else {
+      fbEl.style.display = `none`;
+    }
+  }
+  updateHeaderStatus();
+}
+
+function answerQuiz(optIdx) {
+  appState.quizAnswers[appState.quizIdx] = optIdx;
+  renderQuiz();
+  persistState();
+}
+
+function prevQuizQuestion() {
+  appState.quizIdx = (appState.quizIdx - 1 + QUIZ_QUESTIONS.length) % QUIZ_QUESTIONS.length;
+  renderQuiz();
+  persistState();
+}
+
+function nextQuizQuestion() {
+  appState.quizIdx = (appState.quizIdx + 1) % QUIZ_QUESTIONS.length;
+  renderQuiz();
+  persistState();
+}
+
+/* ==========================================================================
+   8. HEADER, PROJECTOR MODE & GLOBAL RESET
+   ========================================================================== */
+
+function updateHeaderStatus() {
+  const stEl = document.getElementById(`hdr-stage-name`);
+  const billEl = document.getElementById(`hdr-bill-name`);
+  const sbEl = document.getElementById(`hdr-sandbox-score`);
+  const qzEl = document.getElementById(`hdr-quiz-score`);
+
+  const stageObj = STAGES_INFO[appState.currentStage];
+  if (stEl && stageObj) stEl.textContent = stageObj.title;
+
+  const preset = BILL_PRESETS[appState.billPreset] || BILL_PRESETS.sex_crime;
+  if (billEl) {
+    billEl.textContent = appState.billPreset === `custom` ? appState.customBillName : preset.name;
+  }
+
+  const solvedCount = Object.keys(appState.sandboxSolved).filter(function (k) {
+    return appState.sandboxSolved[k] === true;
+  }).length;
+  if (sbEl) sbEl.textContent = `${solvedCount} / ${SANDBOX_SCENARIOS.length} 題完成`;
+
+  let quizRight = 0;
+  QUIZ_QUESTIONS.forEach(function (q, i) {
+    if (appState.quizAnswers[i] === q.correct) quizRight += 1;
+  });
+  if (qzEl) qzEl.textContent = `${quizRight} / ${QUIZ_QUESTIONS.length} 題答對`;
+}
+
+function toggleProjectorMode() {
+  appState.projectorMode = !appState.projectorMode;
+  document.body.classList.toggle(`projector-mode`, appState.projectorMode);
+  const btn = document.getElementById(`btn-projector-mode`);
+  if (btn) {
+    btn.classList.toggle(`is-active`, appState.projectorMode);
+    btn.innerHTML = `<i data-lucide="monitor" width="16" height="16" aria-hidden="true"></i><span>${appState.projectorMode ? `已開啟課堂投影放大` : `課堂投影放大模式`}</span>`;
+    if (window.lucide) window.lucide.createIcons();
+  }
+  handle3DResize();
+  persistState();
+}
+
+function jumpToSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+}
+
+function handleGlobalReset(btn) {
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.innerHTML = `<i data-lucide="alert-circle" width="16" height="16" aria-hidden="true"></i><span>再次點擊確認全部重設</span>`;
+    if (window.lucide) window.lucide.createIcons();
+    setTimeout(function () {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i><span>重設沙盤進度</span>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }, 3500);
+    return;
+  }
+
+  btn.dataset.armed = `false`;
+  btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i><span>重設沙盤進度</span>`;
+  if (window.lucide) window.lucide.createIcons();
+
+  appState.sandboxSolved = {};
+  appState.quizAnswers = {};
+  appState.quizIdx = 0;
+  appState.activeScenarioIdx = 0;
+  appState.attendees = 85;
+  appState.yesVotes = 56;
+  appState.reconsiderYes = 60;
+  selectBillPreset(`sex_crime`);
+  const selEl = document.getElementById(`bill-preset-select`);
+  if (selEl) selEl.value = `sex_crime`;
+  selectConcept(`fu_yi_exec`);
+  renderSandbox();
+  renderQuiz();
+  persistState();
+}
+
+/* ==========================================================================
+   9. INITIALIZATION
+   ========================================================================== */
+
+async function initApp() {
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
+
+  // Load persisted state if available
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === `object`) {
+        if (typeof saved.projectorMode === `boolean`) appState.projectorMode = saved.projectorMode;
+        if (saved.billPreset && BILL_PRESETS[saved.billPreset]) appState.billPreset = saved.billPreset;
+        if (saved.customBillName) appState.customBillName = saved.customBillName;
+        if (saved.currentStage && STAGES_INFO[saved.currentStage]) appState.currentStage = saved.currentStage;
+        if (Array.isArray(saved.historyTrail) && saved.historyTrail.length) appState.historyTrail = saved.historyTrail;
+        if (typeof saved.usedExpress === `boolean`) appState.usedExpress = saved.usedExpress;
+        if (typeof saved.usedBounce === `boolean`) appState.usedBounce = saved.usedBounce;
+        if (typeof saved.heardPublicHearing === `boolean`) appState.heardPublicHearing = saved.heardPublicHearing;
+        if (typeof saved.attendees === `number`) appState.attendees = saved.attendees;
+        if (typeof saved.yesVotes === `number`) appState.yesVotes = saved.yesVotes;
+        if (typeof saved.reconsiderYes === `number`) appState.reconsiderYes = saved.reconsiderYes;
+        if (saved.calcPubDate) appState.calcPubDate = saved.calcPubDate;
+        if (saved.calcMode) appState.calcMode = saved.calcMode;
+        if (saved.calcCustomDate) appState.calcCustomDate = saved.calcCustomDate;
+        if (saved.calcBillName) appState.calcBillName = saved.calcBillName;
+        if (saved.selectedConcept) appState.selectedConcept = saved.selectedConcept;
+        if (typeof saved.activeScenarioIdx === `number`) appState.activeScenarioIdx = saved.activeScenarioIdx;
+        if (saved.sandboxSolved && typeof saved.sandboxSolved === `object`) appState.sandboxSolved = saved.sandboxSolved;
+        if (typeof saved.quizIdx === `number`) appState.quizIdx = saved.quizIdx;
+        if (saved.quizAnswers && typeof saved.quizAnswers === `object`) appState.quizAnswers = saved.quizAnswers;
+      }
+    } catch (e) {}
+  }
+
+  // Sync DOM controls to restored state
+  if (appState.projectorMode) {
+    document.body.classList.add(`projector-mode`);
+    const pBtn = document.getElementById(`btn-projector-mode`);
+    if (pBtn) {
+      pBtn.classList.add(`is-active`);
+      pBtn.innerHTML = `<i data-lucide="monitor" width="16" height="16" aria-hidden="true"></i><span>已開啟課堂投影放大</span>`;
+    }
+  }
+
+  const presetSel = document.getElementById(`bill-preset-select`);
+  if (presetSel) presetSel.value = appState.billPreset;
+  const customRow = document.getElementById(`custom-bill-row`);
+  if (customRow) customRow.style.display = appState.billPreset === `custom` ? `flex` : `none`;
+  const customInput = document.getElementById(`custom-bill-input`);
+  if (customInput) customInput.value = appState.customBillName;
+
+  const calcPub = document.getElementById(`calc-pub-date`);
+  const calcMode = document.getElementById(`calc-mode`);
+  const calcCustom = document.getElementById(`calc-custom-date`);
+  if (calcPub) calcPub.value = appState.calcPubDate;
+  if (calcMode) calcMode.value = appState.calcMode;
+  if (calcCustom) calcCustom.value = appState.calcCustomDate;
+
+  init3DScene();
+  updateEffectiveCalc();
+  renderStageUI();
+  selectConcept(appState.selectedConcept);
+  renderSandbox();
+  renderQuiz();
+
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+</body>
+</html>

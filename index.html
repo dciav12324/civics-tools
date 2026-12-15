@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>公民互動教具｜陳柏沅老師</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f5f3;
+      --ink: #111827;
+      --muted: #4b5563;
+      --primary: #0f4c81;
+      --accent: #b84a1a;
+      --border: #d1d5db;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    header {
+      border-top: 6px solid var(--primary);
+      padding-top: 20px;
+      margin-bottom: 36px;
+    }
+    .kicker {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 4vw, 2.3rem);
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .tool-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 2px solid var(--ink);
+    }
+    .tool-item {
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .tool-meta {
+      flex: 1 1 320px;
+    }
+    .tool-unit {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .tool-title {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .tool-title a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .tool-title a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+    .tool-desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 22px;
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: #0b3961;
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="kicker">高中公民與社會｜線上互動教具</div>
+      <h1>陳柏沅老師・公民互動教具站</h1>
+      <p class="subtitle">免安裝、支援手機／iPad／電腦瀏覽器直接開啟操作。點選下方單元即可進入。</p>
+    </header>
+
+    <ul class="tool-list">
+      <li class="tool-item">
+        <div class="tool-meta">
+          <div class="tool-unit">Ch201-3 立法的正當程序</div>
+          <h2 class="tool-title">
+            <a href="./legislative-track/">3D 立法院立法闖關軌道與四議辨析沙盤</a>
+          </h2>
+          <p class="tool-desc">透過 3D 軌道模擬提案、委員會審查、一讀／二讀／三讀與覆議程序，搭配互動辨析練習。</p>
+        </div>
+        <a class="btn" href="./legislative-track/">進入教具 →</a>
+      </li>
+    </ul>
+
+    <footer>
+      建議使用 Chrome、Safari 或 Edge 開啟以獲得最佳 3D 互動體驗。
+    </footer>
+  </div>
+</body>
+</html>
