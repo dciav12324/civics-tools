@@ -1,8 +1,9 @@
 /* ==========================================================================
-   Ch201-3 3D 立法院立法闖關軌道｜精簡版學生登入牆 ＋ 防漏單回傳模組 (v2.1)
+   Ch201-3 3D 立法院立法闖關軌道｜精簡版學生登入牆 ＋ 防漏單回傳模組 (v3)
+   改為「班級＋座號＋真實姓名」簽到（不需學號）
    特色：
    - 完全不掛鉤教具內部 3D 邏輯、零個資外洩（前端不含名冊）
-   - 支援全形數字學號自動轉半形、手機小螢幕捲動防裁切
+   - 支援班級快捷選單、全形數字座號自動轉半形並補零（1 → 01）
    - 支援教師網址 ?teacher=1 與卡片內展開通關碼（不用 window.prompt）
    - 30 秒輕量同步 ＋ sendBeacon 離開保底 ＋ visibilitychange/pagehide 去重
    ========================================================================== */
@@ -10,21 +11,21 @@
   'use strict';
 
   const MONITOR_CONFIG = {
-    // ★ 請填入 Google Apps Script 部署後的網頁應用程式網址（結尾為 /exec）
+    // ★ Google Apps Script 部署後的網頁應用程式網址（結尾為 /exec）
     GAS_ENDPOINT: 'https://script.google.com/macros/s/AKfycbwERxCAUVUEFTVwE83FTZoLdtwtVUpXBQUuQCASDnBa1rPAgaKmswGw3_5cXhBF_35I/exec',
     TOOL_ID: 'ch201-3-legislative-track',
     TOOL_NAME: 'Ch201-3 3D立法院立法闖關軌道',
-    // 若設為 true，學生輸入的學號＋姓名須與試算表「全班名冊」吻合才可進入
+    // 若設為 true，學生輸入的班級＋座號＋姓名須與試算表「全班名冊」吻合才可進入
     STRICT_ROSTER_VERIFY: false,
     // 老師課堂投影免登入通關碼（或於網址尾端加 ?teacher=1）
     TEACHER_BYPASS_CODE: 'civics201',
-    // 學號格式檢查（維多利亞 6 碼數字，容許 5~8 碼防呆）
-    STUDENT_ID_REGEX: /^\d{5,8}$/,
+    // 常見高中班級快捷建議（仍允許手動輸入其他班級）
+    CLASS_SUGGESTIONS: ['10A', 'IG10', '11A', 'IB11', '12A', 'IB12'],
     HEARTBEAT_INTERVAL_MS: 30000,
     CLICK_THROTTLE_MS: 800,
     LEAVE_DEDUP_MS: 2000,
-    STORAGE_USER_KEY: 'civics_legis_student_v2',
-    STORAGE_LOG_KEY: 'civics_legis_last_telemetry_v2'
+    STORAGE_USER_KEY: 'civics_legis_student_v3',
+    STORAGE_LOG_KEY: 'civics_legis_last_telemetry_v3'
   };
 
   /* ------------------------------------------------------------------------
@@ -38,9 +39,9 @@
     sessionId: generateSessionId(),
     isLoggedIn: false,
     isTeacherMode: isTeacherUrl,
-    studentId: '',
-    studentName: '',
     className: '',
+    seatNo: '',
+    studentName: '',
     verifyFallback: false,
     loginAtIso: '',
     loginAtMs: 0,
@@ -63,10 +64,22 @@
   /* ------------------------------------------------------------------------
      Helpers & Verdict
      ------------------------------------------------------------------------ */
-  function toHalfWidthDigits(str) {
-    return String(str || '').replace(/[０-９]/g, function (ch) {
+  function toHalfWidth(str) {
+    return String(str || '').replace(/[！-～]/g, function (ch) {
       return String.fromCharCode(ch.charCodeAt(0) - 0xfee0);
     });
+  }
+
+  function normalizeClassInput(raw) {
+    return toHalfWidth(raw).trim().replace(/\s+/g, '').toUpperCase();
+  }
+
+  function normalizeSeatInput(raw) {
+    const cleaned = toHalfWidth(raw).trim().replace(/號$/g, '').replace(/\s+/g, '');
+    if (!/^\d{1,2}$/.test(cleaned)) return '';
+    const num = parseInt(cleaned, 10);
+    if (num < 1 || num > 99) return '';
+    return num < 10 ? '0' + num : String(num);
   }
 
   function detectDeviceType() {
@@ -98,9 +111,9 @@
       toolId: MONITOR_CONFIG.TOOL_ID,
       toolName: MONITOR_CONFIG.TOOL_NAME,
       sessionId: session.sessionId,
-      studentId: session.studentId,
-      studentName: session.studentName,
       className: session.className,
+      seatNo: session.seatNo,
+      studentName: session.studentName,
       verifyFallback: session.verifyFallback,
       device: detectDeviceType(),
       loginAt: session.loginAtIso,
@@ -224,7 +237,7 @@
       '  outline: 3px solid #ffdd00; outline-offset: 0;',
       '}',
       '.civics-field-row {',
-      '  display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px;',
+      '  display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px;',
       '}',
       '.civics-login-err {',
       '  display: none; margin: 0 0 12px 0; padding: 8px 10px;',
@@ -291,6 +304,10 @@
       if (raw) savedUser = JSON.parse(raw);
     } catch (e) {}
 
+    const datalistOptions = MONITOR_CONFIG.CLASS_SUGGESTIONS.map(function (c) {
+      return '<option value="' + escapeHtml(c) + '"></option>';
+    }).join('');
+
     const overlay = document.createElement('div');
     overlay.id = 'civics-login-overlay';
     overlay.setAttribute('role', 'dialog');
@@ -300,17 +317,18 @@
     overlay.innerHTML = [
       '<div class="civics-login-card">',
       '  <div class="civics-login-kicker">CH201-3 高中公民｜互動模擬操作簽到</div>',
-      '  <h2 class="civics-login-title" id="civics-login-title">請輸入學號與姓名進入 3D 軌道</h2>',
+      '  <h2 class="civics-login-title" id="civics-login-title">請輸入班級、座號與姓名進入 3D 軌道</h2>',
       '  <p class="civics-login-desc">請先完成簽到再開始操作《3D 立法院立法闖關軌道》，系統會自動記錄您的進站與使用紀錄。</p>',
       '  <form id="civics-login-form" novalidate>',
       '    <div class="civics-field-row">',
       '      <div class="civics-field">',
-      '        <label for="mon-student-id">學號（必填）</label>',
-      '        <input type="text" id="mon-student-id" inputmode="numeric" autocomplete="off" placeholder="例：115001" required />',
+      '        <label for="mon-class-name">班級（必填）</label>',
+      '        <input type="text" id="mon-class-name" list="mon-class-list" autocomplete="off" placeholder="例：10A、IG10" required />',
+      '        <datalist id="mon-class-list">' + datalistOptions + '</datalist>',
       '      </div>',
       '      <div class="civics-field">',
-      '        <label for="mon-class-name">班級（選填）</label>',
-      '        <input type="text" id="mon-class-name" autocomplete="off" placeholder="例：10A" />',
+      '        <label for="mon-seat-no">座號（必填）</label>',
+      '        <input type="text" id="mon-seat-no" inputmode="numeric" autocomplete="off" placeholder="例：05" required />',
       '      </div>',
       '    </div>',
       '    <div class="civics-field">',
@@ -321,7 +339,7 @@
       '    <button type="submit" class="civics-login-submit" id="mon-login-btn">開始實作闖關</button>',
       '  </form>',
       '  <p class="civics-login-notice">',
-      '    簽到說明：系統僅記錄您的學號、姓名、進站時間與基本操作互動次數，作為陳柏沅老師確認課堂／回家作業使用紀錄之用。',
+      '    簽到說明：系統僅記錄您的班級、座號、姓名、進站時間與基本操作互動次數，作為陳柏沅老師確認課堂／回家作業使用紀錄之用。',
       '  </p>',
       '  <div class="civics-login-footer">',
       '    <button type="button" class="civics-teacher-link" id="mon-teacher-btn">教師課堂投影免登入</button>',
@@ -336,18 +354,18 @@
     document.body.appendChild(overlay);
     document.body.classList.add('monitor-locked');
 
-    const idInput = document.getElementById('mon-student-id');
-    const nameInput = document.getElementById('mon-student-name');
     const classInput = document.getElementById('mon-class-name');
+    const seatInput = document.getElementById('mon-seat-no');
+    const nameInput = document.getElementById('mon-student-name');
     const errBox = document.getElementById('mon-login-err');
     const submitBtn = document.getElementById('mon-login-btn');
     const teacherPanel = document.getElementById('mon-teacher-panel');
     const teacherCodeInput = document.getElementById('mon-teacher-code');
 
     if (savedUser) {
-      if (savedUser.studentId) idInput.value = savedUser.studentId;
-      if (savedUser.studentName) nameInput.value = savedUser.studentName;
       if (savedUser.className) classInput.value = savedUser.className;
+      if (savedUser.seatNo) seatInput.value = savedUser.seatNo;
+      if (savedUser.studentName) nameInput.value = savedUser.studentName;
     }
 
     function showErr(msg) {
@@ -359,13 +377,18 @@
       e.preventDefault();
       errBox.style.display = 'none';
 
-      const sid = toHalfWidthDigits(idInput.value).trim().replace(/\s+/g, '');
+      const sclass = normalizeClassInput(classInput.value);
+      const sseat = normalizeSeatInput(seatInput.value);
       const sname = nameInput.value.trim().replace(/\s+/g, '');
-      const sclass = classInput.value.trim();
 
-      if (!MONITOR_CONFIG.STUDENT_ID_REGEX.test(sid)) {
-        showErr('請輸入正確的數字學號（例如 6 碼學號 115001）。');
-        idInput.focus();
+      if (sclass.length < 2) {
+        showErr('請輸入正確的班級（例如 10A、IG10、11A）。');
+        classInput.focus();
+        return;
+      }
+      if (!sseat) {
+        showErr('請輸入正確的數字座號（1～99，例如 5 或 05）。');
+        seatInput.focus();
         return;
       }
       if (sname.length < 2 || /^\d+$/.test(sname)) {
@@ -374,17 +397,21 @@
         return;
       }
 
+      let finalClass = sclass;
+      let finalSeat = sseat;
       let verifyFallback = false;
+
       if (MONITOR_CONFIG.STRICT_ROSTER_VERIFY && MONITOR_CONFIG.GAS_ENDPOINT) {
         submitBtn.disabled = true;
-        submitBtn.textContent = '正在核對學號與姓名…';
+        submitBtn.textContent = '正在核對班級、座號與姓名…';
         try {
           const resp = await fetch(MONITOR_CONFIG.GAS_ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'verify',
-              studentId: sid,
+              className: sclass,
+              seatNo: sseat,
               studentName: sname
             })
           });
@@ -392,21 +419,19 @@
           if (!resJson.ok) {
             submitBtn.disabled = false;
             submitBtn.textContent = '開始實作闖關';
-            showErr(resJson.message || '學號與姓名核對不符，請重新確認。');
+            showErr(resJson.message || '班級、座號與姓名核對不符，請重新確認。');
             return;
           }
-          if (resJson.className && !sclass) {
-            classInput.value = resJson.className;
-          }
+          if (resJson.className) finalClass = resJson.className;
+          if (resJson.seatNo) finalSeat = resJson.seatNo;
         } catch (err) {
-          // 網路或雲端短暫異常時不卡住課堂，但於後台標記未經即時核對
           verifyFallback = true;
         }
         submitBtn.disabled = false;
         submitBtn.textContent = '開始實作闖關';
       }
 
-      completeStudentLogin(sid, sname, classInput.value.trim(), verifyFallback);
+      completeStudentLogin(finalClass, finalSeat, sname, verifyFallback);
     });
 
     document.getElementById('mon-teacher-btn').addEventListener('click', function () {
@@ -422,7 +447,7 @@
       if (teacherCodeInput.value.trim() === MONITOR_CONFIG.TEACHER_BYPASS_CODE) {
         enterTeacherMode();
       } else {
-        showErr('教師通關碼錯誤；學生請直接輸入學號與姓名登入。');
+        showErr('教師通關碼錯誤；學生請直接輸入班級、座號與姓名登入。');
         teacherCodeInput.focus();
       }
     }
@@ -442,12 +467,12 @@
     document.body.classList.remove('monitor-locked');
   }
 
-  function completeStudentLogin(sid, sname, sclass, verifyFallback) {
+  function completeStudentLogin(sclass, sseat, sname, verifyFallback) {
     session.isLoggedIn = true;
     session.isTeacherMode = false;
-    session.studentId = sid;
-    session.studentName = sname;
     session.className = sclass;
+    session.seatNo = sseat;
+    session.studentName = sname;
     session.verifyFallback = Boolean(verifyFallback);
     session.loginAtMs = Date.now();
     session.loginAtIso = new Date().toISOString();
@@ -455,7 +480,7 @@
     try {
       localStorage.setItem(
         MONITOR_CONFIG.STORAGE_USER_KEY,
-        JSON.stringify({ studentId: sid, studentName: sname, className: sclass })
+        JSON.stringify({ className: sclass, seatNo: sseat, studentName: sname })
       );
     } catch (e) {}
 
@@ -502,10 +527,9 @@
 
     if (session.isLoggedIn) {
       badge.className = 'civics-student-badge';
-      const clsStr = session.className ? session.className + ' ' : '';
       badge.innerHTML =
         '<span>已簽到：' +
-        escapeHtml(clsStr + session.studentId + ' ' + session.studentName) +
+        escapeHtml(session.className + ' ' + session.seatNo + '號 ' + session.studentName) +
         '｜' +
         escapeHtml(session.syncStatus) +
         '</span>' +
@@ -532,7 +556,6 @@
      Lightweight Presence & Anti-Loss Heartbeat / Beacon
      ------------------------------------------------------------------------ */
   function startLightweightSync() {
-    // 僅統計基本頁面操作點擊次數（800ms 節流，不攔截任何教具內部邏輯）
     function countBasicInteraction(e) {
       if (!session.isLoggedIn || session.isTeacherMode) return;
       if (e.target && e.target.closest && e.target.closest('#civics-student-badge')) return;
@@ -546,7 +569,6 @@
     document.addEventListener('pointerdown', countBasicInteraction, { passive: true });
     document.addEventListener('change', countBasicInteraction, { passive: true });
 
-    // 每秒累計前景停留秒數（切分頁時暫停）
     setInterval(function () {
       if (!session.isLoggedIn || session.isTeacherMode) return;
       if (document.visibilityState === 'visible') {
@@ -554,7 +576,6 @@
       }
     }, 1000);
 
-    // 每 30 秒若有新動作或新增停留秒數，背景回傳一次
     setInterval(function () {
       if (!session.isLoggedIn || session.isTeacherMode) return;
       const changed =
@@ -565,7 +586,6 @@
       }
     }, MONITOR_CONFIG.HEARTBEAT_INTERVAL_MS);
 
-    // 切離分頁、跳出 LINE 瀏覽器或關閉視窗時用 sendBeacon 保底送出
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'hidden') {
         sendTelemetry('leave_hidden', true);
