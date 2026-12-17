@@ -21,7 +21,8 @@
     TEACHER_BYPASS_CODE: 'civics201',
     // 常見高中班級快捷建議（仍允許手動輸入其他班級）
     CLASS_SUGGESTIONS: ['10A', 'IG10', '11A', 'IB11', '12A', 'IB12'],
-    HEARTBEAT_INTERVAL_MS: 30000,
+    HEARTBEAT_MIN_MS: 25000,
+    HEARTBEAT_MAX_MS: 45000,
     CLICK_THROTTLE_MS: 800,
     LEAVE_DEDUP_MS: 2000,
     STORAGE_USER_KEY: 'civics_legis_student_v3',
@@ -339,7 +340,7 @@
       '    <button type="submit" class="civics-login-submit" id="mon-login-btn">開始實作闖關</button>',
       '  </form>',
       '  <p class="civics-login-notice">',
-      '    簽到說明：系統僅記錄您的班級、座號、姓名、進站時間與基本操作互動次數，作為陳柏沅老師確認課堂／回家作業使用紀錄之用。',
+      '    簽到說明：系統僅記錄您的班級、座號、姓名與是否實際完整操作，作為陳柏沅老師確認課堂／回家作業使用紀錄之用。',
       '  </p>',
       '  <div class="civics-login-footer">',
       '    <button type="button" class="civics-teacher-link" id="mon-teacher-btn">教師課堂投影免登入</button>',
@@ -576,15 +577,23 @@
       }
     }, 1000);
 
-    setInterval(function () {
-      if (!session.isLoggedIn || session.isTeacherMode) return;
-      const changed =
-        metrics.interactionCount !== session.lastSyncedActions ||
-        metrics.staySeconds - session.lastSyncedSeconds >= 15;
-      if (changed) {
-        sendTelemetry('heartbeat', false);
-      }
-    }, MONITOR_CONFIG.HEARTBEAT_INTERVAL_MS);
+    // 每 25～45 秒隨機錯峰（防 60 人同時撞車），若有新動作或新增停留秒數即背景回傳一次
+    function scheduleNextHeartbeat() {
+      const span = MONITOR_CONFIG.HEARTBEAT_MAX_MS - MONITOR_CONFIG.HEARTBEAT_MIN_MS;
+      const delay = MONITOR_CONFIG.HEARTBEAT_MIN_MS + Math.floor(Math.random() * (span + 1));
+      setTimeout(function () {
+        if (session.isLoggedIn && !session.isTeacherMode) {
+          const changed =
+            metrics.interactionCount !== session.lastSyncedActions ||
+            metrics.staySeconds - session.lastSyncedSeconds >= 15;
+          if (changed) {
+            sendTelemetry('heartbeat', false);
+          }
+        }
+        scheduleNextHeartbeat();
+      }, delay);
+    }
+    scheduleNextHeartbeat();
 
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'hidden') {
