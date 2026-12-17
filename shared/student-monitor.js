@@ -1,32 +1,93 @@
 /* ==========================================================================
-   Ch201-3 3D 立法院立法闖關軌道｜精簡版學生登入牆 ＋ 防漏單回傳模組 (v3)
-   改為「班級＋座號＋真實姓名」簽到（不需學號）
-   特色：
-   - 完全不掛鉤教具內部 3D 邏輯、零個資外洩（前端不含名冊）
-   - 支援班級快捷選單、全形數字座號自動轉半形並補零（1 → 01）
-   - 支援教師網址 ?teacher=1 與卡片內展開通關碼（不用 window.prompt）
-   - 30 秒輕量同步 ＋ sendBeacon 離開保底 ＋ visibilitychange/pagehide 去重
+   陳柏沅老師・公民互動教具｜全教具通用版學生簽到與操作監控模組 (v4 Universal)
+   --------------------------------------------------------------------------
+   使用方式（任一 HTML 教具只要在 </body> 前貼這 1 行即可無痛接入）：
+     <script src="../shared/student-monitor.js"
+       data-tool-id="ch202-1-court-sim"
+       data-tool-name="Ch202-1 法院審級模擬"></script>
+
+   若要嵌成單檔離線 HTML，可先宣告 window.CIVICS_MONITOR_CONFIG = { toolId, toolName }
+   再內嵌本腳本。
    ========================================================================== */
 (function () {
   'use strict';
 
+  // 立即擷取目前 <script> 標籤上的 data-* 設定
+  const currentScript = document.currentScript;
+  const scriptData = currentScript && currentScript.dataset ? currentScript.dataset : {};
+  const globalCfg =
+    (typeof window !== 'undefined' && window.CIVICS_MONITOR_CONFIG) || {};
+
+  function inferToolIdFromPath() {
+    try {
+      const parts = (window.location.pathname || '')
+        .split('/')
+        .filter(function (p) {
+          return p && p.toLowerCase() !== 'index.html';
+        });
+      if (parts.length > 0) return parts[parts.length - 1];
+    } catch (e) {}
+    return 'civics-tool';
+  }
+
+  function inferToolName() {
+    const rawTitle = (document.title || '').trim();
+    if (!rawTitle) return '高中公民互動教具';
+    return rawTitle.split(/[｜|]/)[0].trim() || rawTitle;
+  }
+
+  function inferKicker(toolId, toolName) {
+    const src = String(toolId || '') + ' ' + String(toolName || '');
+    const m = src.match(/ch\s*(\d{3}(?:-\d+)?)/i);
+    if (m) return 'CH' + m[1] + ' 高中公民｜互動模擬操作簽到';
+    return '高中公民｜互動模擬操作簽到';
+  }
+
+  function parseClassList(raw) {
+    if (Array.isArray(raw) && raw.length > 0) return raw;
+    if (typeof raw === 'string' && raw.trim()) {
+      return raw
+        .split(/[,，\s]+/)
+        .map(function (s) { return s.trim(); })
+        .filter(Boolean);
+    }
+    return ['10A', 'IG10', '11A', 'IB11', '12A', 'IB12'];
+  }
+
+  const resolvedToolId = String(
+    scriptData.toolId || globalCfg.toolId || inferToolIdFromPath()
+  ).trim();
+  const resolvedToolName = String(
+    scriptData.toolName || globalCfg.toolName || inferToolName()
+  ).trim();
+  const resolvedKicker = String(
+    scriptData.kicker || globalCfg.kicker || inferKicker(resolvedToolId, resolvedToolName)
+  ).trim();
+
   const MONITOR_CONFIG = {
-    // ★ Google Apps Script 部署後的網頁應用程式網址（結尾為 /exec）
-    GAS_ENDPOINT: 'https://script.google.com/macros/s/AKfycbwERxCAUVUEFTVwE83FTZoLdtwtVUpXBQUuQCASDnBa1rPAgaKmswGw3_5cXhBF_35I/exec',
-    TOOL_ID: 'ch201-3-legislative-track',
-    TOOL_NAME: 'Ch201-3 3D立法院立法闖關軌道',
-    // 若設為 true，學生輸入的班級＋座號＋姓名須與試算表「全班名冊」吻合才可進入
-    STRICT_ROSTER_VERIFY: false,
-    // 老師課堂投影免登入通關碼（或於網址尾端加 ?teacher=1）
-    TEACHER_BYPASS_CODE: 'civics201',
-    // 常見高中班級快捷建議（仍允許手動輸入其他班級）
-    CLASS_SUGGESTIONS: ['10A', 'IG10', '11A', 'IB11', '12A', 'IB12'],
+    // ★ 全教具共用 Google Apps Script /exec 網址（自動依 toolId 分頁）
+    GAS_ENDPOINT: String(
+      scriptData.gasUrl ||
+        globalCfg.gasEndpoint ||
+        'https://script.google.com/macros/s/AKfycbwERxCAUVUEFTVwE83FTZoLdtwtVUpXBQUuQCASDnBa1rPAgaKmswGw3_5cXhBF_35I/exec'
+    ).trim(),
+    TOOL_ID: resolvedToolId,
+    TOOL_NAME: resolvedToolName,
+    KICKER: resolvedKicker,
+    STRICT_ROSTER_VERIFY:
+      scriptData.strictVerify === 'true' || globalCfg.strictRosterVerify === true,
+    TEACHER_BYPASS_CODE: String(
+      scriptData.teacherCode || globalCfg.teacherBypassCode || 'civics201'
+    ).trim(),
+    CLASS_SUGGESTIONS: parseClassList(scriptData.classes || globalCfg.classSuggestions),
     HEARTBEAT_MIN_MS: 25000,
     HEARTBEAT_MAX_MS: 45000,
     CLICK_THROTTLE_MS: 800,
     LEAVE_DEDUP_MS: 2000,
-    STORAGE_USER_KEY: 'civics_legis_student_v3',
-    STORAGE_LOG_KEY: 'civics_legis_last_telemetry_v3'
+    // 全教具共用同一份學生簽到資料（換單元免重打）
+    STORAGE_USER_KEY: 'civics_tools_student_profile_v1',
+    LEGACY_USER_KEYS: ['civics_legis_student_v3'],
+    STORAGE_LOG_KEY: 'civics_tools_last_log_' + resolvedToolId
   };
 
   /* ------------------------------------------------------------------------
@@ -105,6 +166,22 @@
       .replace(/"/g, '&quot;');
   }
 
+  function loadSavedProfile() {
+    const keys = [MONITOR_CONFIG.STORAGE_USER_KEY].concat(MONITOR_CONFIG.LEGACY_USER_KEYS);
+    for (let i = 0; i < keys.length; i++) {
+      try {
+        const raw = localStorage.getItem(keys[i]);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (parsed.className || parsed.seatNo || parsed.studentName)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
   function buildPayload(eventType) {
     return {
       action: 'telemetry',
@@ -129,7 +206,6 @@
     if (!session.isLoggedIn || session.isTeacherMode) return;
 
     const now = Date.now();
-    // 防止 visibilitychange 與 pagehide 在數毫秒內重複送出完全相同的紀錄
     if (
       useBeacon &&
       now - session.lastSentMs < MONITOR_CONFIG.LEAVE_DEDUP_MS &&
@@ -190,7 +266,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Login Gate UI (Deep-Blue High-Contrast Handbook Style)
+     Login Gate UI (Deep-Blue High-Contrast Handbook Style, Self-Contained)
      ------------------------------------------------------------------------ */
   function injectStyles() {
     if (document.getElementById('civics-monitor-style')) return;
@@ -198,6 +274,9 @@
     style.id = 'civics-monitor-style';
     style.textContent = [
       'body.monitor-locked { overflow: hidden !important; }',
+      '#civics-login-overlay, #civics-login-overlay *, #civics-student-badge, #civics-student-badge * {',
+      '  box-sizing: border-box;',
+      '}',
       '#civics-login-overlay {',
       '  position: fixed; inset: 0; z-index: 99999;',
       '  background: rgba(11, 12, 12, 0.72);',
@@ -213,21 +292,22 @@
       '  border: 2px solid #0b0c0c; border-top: 8px solid #162e51;',
       '  padding: 24px 24px 20px;',
       '  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);',
-      '  font-family: "Noto Sans TC", sans-serif;',
+      '  font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;',
+      '  text-align: left;',
       '}',
       '.civics-login-kicker {',
       '  font-size: 0.78rem; font-weight: 800; letter-spacing: 0.05em;',
       '  color: #1a569e; margin-bottom: 6px;',
       '}',
       '.civics-login-title {',
-      '  margin: 0 0 8px 0; font-size: 1.38rem; font-weight: 900; line-height: 1.25;',
+      '  margin: 0 0 8px 0; font-size: 1.32rem; font-weight: 900; line-height: 1.3; color: #0b0c0c;',
       '}',
       '.civics-login-desc {',
       '  margin: 0 0 18px 0; font-size: 0.9rem; color: #505a5f; line-height: 1.5;',
       '}',
       '.civics-field { margin-bottom: 14px; }',
       '.civics-field label {',
-      '  display: block; font-size: 0.85rem; font-weight: 800; margin-bottom: 5px;',
+      '  display: block; font-size: 0.85rem; font-weight: 800; margin-bottom: 5px; color: #0b0c0c;',
       '}',
       '.civics-field input {',
       '  width: 100%; padding: 10px 12px; min-height: 44px;',
@@ -272,7 +352,7 @@
       '.civics-teacher-panel.is-open { display: flex; }',
       '.civics-teacher-panel input {',
       '  flex: 1; min-height: 38px; padding: 6px 10px;',
-      '  border: 1.5px solid #0b0c0c; font-size: 0.9rem;',
+      '  border: 1.5px solid #0b0c0c; font-size: 0.9rem; background: #ffffff; color: #0b0c0c;',
       '}',
       '.civics-teacher-panel button {',
       '  min-height: 38px; padding: 6px 12px; border: 0;',
@@ -283,6 +363,12 @@
       '  padding: 5px 10px; min-height: 44px;',
       '  background: #e8f0fa; border: 1.5px solid #162e51;',
       '  color: #0c2d4a; font-size: 0.8rem; font-weight: 700;',
+      '  font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;',
+      '}',
+      '.civics-student-badge.is-floating {',
+      '  position: fixed; right: 12px; bottom: 12px; z-index: 9990;',
+      '  min-height: 38px; padding: 6px 12px;',
+      '  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);',
       '}',
       '.civics-student-badge.is-teacher {',
       '  background: #fdf1e6; border-color: #c75a0a; color: #7a3605;',
@@ -299,12 +385,7 @@
   function createLoginOverlay() {
     if (document.getElementById('civics-login-overlay')) return;
 
-    let savedUser = null;
-    try {
-      const raw = localStorage.getItem(MONITOR_CONFIG.STORAGE_USER_KEY);
-      if (raw) savedUser = JSON.parse(raw);
-    } catch (e) {}
-
+    const savedUser = loadSavedProfile();
     const datalistOptions = MONITOR_CONFIG.CLASS_SUGGESTIONS.map(function (c) {
       return '<option value="' + escapeHtml(c) + '"></option>';
     }).join('');
@@ -317,9 +398,9 @@
 
     overlay.innerHTML = [
       '<div class="civics-login-card">',
-      '  <div class="civics-login-kicker">CH201-3 高中公民｜互動模擬操作簽到</div>',
-      '  <h2 class="civics-login-title" id="civics-login-title">請輸入班級、座號與姓名進入 3D 軌道</h2>',
-      '  <p class="civics-login-desc">請先完成簽到再開始操作《3D 立法院立法闖關軌道》，系統會自動記錄您的進站與使用紀錄。</p>',
+      '  <div class="civics-login-kicker">' + escapeHtml(MONITOR_CONFIG.KICKER) + '</div>',
+      '  <h2 class="civics-login-title" id="civics-login-title">請輸入班級、座號與姓名進入互動教具</h2>',
+      '  <p class="civics-login-desc">請先完成簽到再開始操作《' + escapeHtml(MONITOR_CONFIG.TOOL_NAME) + '》，系統會自動記錄您的進站與使用紀錄。</p>',
       '  <form id="civics-login-form" novalidate>',
       '    <div class="civics-field-row">',
       '      <div class="civics-field">',
@@ -337,7 +418,7 @@
       '      <input type="text" id="mon-student-name" autocomplete="name" placeholder="請輸入中文全名" required />',
       '    </div>',
       '    <div class="civics-login-err" id="mon-login-err" role="alert"></div>',
-      '    <button type="submit" class="civics-login-submit" id="mon-login-btn">開始實作闖關</button>',
+      '    <button type="submit" class="civics-login-submit" id="mon-login-btn">開始實作操作</button>',
       '  </form>',
       '  <p class="civics-login-notice">',
       '    簽到說明：系統僅記錄您的班級、座號、姓名與是否實際完整操作，作為陳柏沅老師確認課堂／回家作業使用紀錄之用。',
@@ -419,7 +500,7 @@
           const resJson = await resp.json();
           if (!resJson.ok) {
             submitBtn.disabled = false;
-            submitBtn.textContent = '開始實作闖關';
+            submitBtn.textContent = '開始實作操作';
             showErr(resJson.message || '班級、座號與姓名核對不符，請重新確認。');
             return;
           }
@@ -429,7 +510,7 @@
           verifyFallback = true;
         }
         submitBtn.disabled = false;
-        submitBtn.textContent = '開始實作闖關';
+        submitBtn.textContent = '開始實作操作';
       }
 
       completeStudentLogin(finalClass, finalSeat, sname, verifyFallback);
@@ -499,18 +580,23 @@
 
   function updateHeaderBadge() {
     const tools = document.querySelector('.header-tools');
-    if (!tools) return;
+    const isFloating = !tools;
 
     let badge = document.getElementById('civics-student-badge');
     if (!badge) {
       badge = document.createElement('div');
       badge.id = 'civics-student-badge';
-      badge.className = 'civics-student-badge';
-      tools.insertBefore(badge, tools.firstChild);
+      if (tools) {
+        tools.insertBefore(badge, tools.firstChild);
+      } else {
+        document.body.appendChild(badge);
+      }
     }
 
+    const baseCls = isFloating ? 'civics-student-badge is-floating' : 'civics-student-badge';
+
     if (session.isTeacherMode) {
-      badge.className = 'civics-student-badge is-teacher';
+      badge.className = baseCls + ' is-teacher';
       badge.innerHTML =
         '<span>教師演示模式（不記學生紀錄）</span>' +
         '<button type="button" class="civics-badge-btn" id="mon-view-local-log">檢視本機測試紀錄</button>';
@@ -527,7 +613,7 @@
     }
 
     if (session.isLoggedIn) {
-      badge.className = 'civics-student-badge';
+      badge.className = baseCls;
       badge.innerHTML =
         '<span>已簽到：' +
         escapeHtml(session.className + ' ' + session.seatNo + '號 ' + session.studentName) +
