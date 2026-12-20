@@ -77,7 +77,7 @@
     STRICT_ROSTER_VERIFY:
       scriptData.strictVerify === 'true' || globalCfg.strictRosterVerify === true,
     TEACHER_BYPASS_CODE: String(
-      scriptData.teacherCode || globalCfg.teacherBypassCode || 'civics201'
+      scriptData.teacherCode || globalCfg.teacherBypassCode || 'ChenPoYuan'
     ).trim(),
     CLASS_SUGGESTIONS: parseClassList(scriptData.classes || globalCfg.classSuggestions),
     HEARTBEAT_MIN_MS: 25000,
